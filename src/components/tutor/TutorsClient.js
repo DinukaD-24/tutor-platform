@@ -219,7 +219,6 @@ export default function TutorsClient({ initialTutors, initialTotal, pageSize }) 
                     "Foreign Languages",
                     "IT, Software & Engineering",
                     "Arts, Music & Creative",
-                    "Extra-Curricular & Tech Skills",
                   ].map((s) => (
                     <label key={s} className="flex items-center gap-2 text-xs text-gray-500 cursor-pointer hover:text-dark">
                       <input
