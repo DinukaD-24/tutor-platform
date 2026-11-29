@@ -207,7 +207,20 @@ export default function TutorsClient({ initialTutors, initialTotal, pageSize }) 
               <div className="space-y-3">
                 <h3 className="text-xs font-bold text-dark uppercase tracking-wider">Syllabus & Category</h3>
                 <div className="space-y-2.5">
-                  {["Local A/L", "Local O/L", "Junior Secondary (Grade 6-9)", "Primary & Early Years (Grade 1-5)", "Edexcel / Pearson", "Cambridge (CAIE)", "Languages & Communication", "Extra-Curricular & Tech Skills"].map((s) => (
+                  {[
+                    "Local A/L",
+                    "Local O/L",
+                    "Junior Secondary (Grade 6-9)",
+                    "Primary & Early Years (Grade 1-5)",
+                    "Edexcel / Pearson",
+                    "Cambridge (CAIE)",
+                    "English Language & Fluency",
+                    "National Languages",
+                    "Foreign Languages",
+                    "IT, Software & Engineering",
+                    "Arts, Music & Creative",
+                    "Extra-Curricular & Tech Skills",
+                  ].map((s) => (
                     <label key={s} className="flex items-center gap-2 text-xs text-gray-500 cursor-pointer hover:text-dark">
                       <input
                         type="checkbox"
