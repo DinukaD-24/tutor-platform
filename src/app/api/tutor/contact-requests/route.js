@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireTutor } from "@/lib/auth";
 
+export const dynamic = "force-dynamic";
+
 // GET: Fetch all contact requests for the logged-in tutor
 export async function GET() {
   try {
