@@ -106,6 +106,10 @@ export default function ExploreClient() {
             alert("Please sign in with Google to post a tuition request!");
             return;
         }
+        if (isTutor) {
+            setCreateError("Tutors can respond to student requests, not post them.");
+            return;
+        }
         if (!formSubject.trim() || !formMessage.trim()) {
             setCreateError("Subject and detailed message are required.");
             return;
@@ -209,20 +213,26 @@ export default function ExploreClient() {
                             Students can post custom learning requirements for A/L, O/L, International syllabuses, or extra-curricular skills (music, sports, theory/revision). Verified tutors browse this board to connect directly!
                         </p>
                         
-                        <div className="pt-2 flex flex-wrap gap-3">
-                            <button
-                                onClick={() => {
-                                    if (!currentUser) {
-                                        alert("Please sign in with Google to post a tuition request!");
-                                        return;
-                                    }
-                                    setShowCreateModal(true);
-                                }}
-                                className="inline-flex items-center gap-2 bg-[#0d8a6e] hover:bg-[#096d57] text-white px-6 py-3 rounded-full font-black text-sm shadow-[0_4px_20px_rgba(13,138,110,0.4)] hover:scale-105 active:scale-95 transition-all cursor-pointer border border-[#2eedc4]/30"
-                            >
-                                <Plus size={18} />
-                                + Post a Tuition Request
-                            </button>
+                        <div className="pt-2 flex flex-wrap items-center gap-3">
+                            {isTutor ? (
+                                <span className="inline-flex items-center gap-2 bg-white/10 text-emerald-100 px-5 py-3 rounded-full font-bold text-xs backdrop-blur-sm border border-white/15">
+                                    Tutors can respond to requests, not post them
+                                </span>
+                            ) : (
+                                <button
+                                    onClick={() => {
+                                        if (!currentUser) {
+                                            alert("Please sign in with Google to post a tuition request!");
+                                            return;
+                                        }
+                                        setShowCreateModal(true);
+                                    }}
+                                    className="inline-flex items-center gap-2 bg-[#0d8a6e] hover:bg-[#096d57] text-white px-6 py-3 rounded-full font-black text-sm shadow-[0_4px_20px_rgba(13,138,110,0.4)] hover:scale-105 active:scale-95 transition-all cursor-pointer border border-[#2eedc4]/30"
+                                >
+                                    <Plus size={18} />
+                                    + Post a Tuition Request
+                                </button>
+                            )}
 
                             <Link
                                 href="/tutors"
@@ -339,18 +349,20 @@ export default function ExploreClient() {
                                 <p className="text-xs text-gray-500 max-w-md mx-auto">
                                     No tuition requests match your current filter settings. Be the first to post a request or clear your filters!
                                 </p>
-                                <button
-                                    onClick={() => {
-                                        if (!currentUser) {
-                                            alert("Please sign in with Google to post a tuition request!");
-                                            return;
-                                        }
-                                        setShowCreateModal(true);
-                                    }}
-                                    className="px-5 py-2.5 bg-[#0d8a6e] text-white font-extrabold text-xs rounded-full shadow-md hover:bg-[#096d57] transition-all"
-                                >
-                                    + Post a Tuition Request Now
-                                </button>
+                                {!isTutor && (
+                                    <button
+                                        onClick={() => {
+                                            if (!currentUser) {
+                                                alert("Please sign in with Google to post a tuition request!");
+                                                return;
+                                            }
+                                            setShowCreateModal(true);
+                                        }}
+                                        className="px-5 py-2.5 bg-[#0d8a6e] text-white font-extrabold text-xs rounded-full shadow-md hover:bg-[#096d57] transition-all"
+                                    >
+                                        + Post a Tuition Request Now
+                                    </button>
+                                )}
                             </div>
                         ) : (
                             <div className="space-y-4">
