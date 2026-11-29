@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { createClient } from "@/utils/supabase/server";
+import { getCurrentUserWithRole } from "@/lib/auth";
 import { tuitionRequestSchema } from "@/lib/validations";
 
 export const dynamic = "force-dynamic";
@@ -68,8 +68,14 @@ export async function GET(request) {
 
 export async function POST(request) {
     try {
-        const supabase = await createClient();
-        const { data: { user } } = await supabase.auth.getUser();
+        const { user, role } = await getCurrentUserWithRole();
+
+        if (role === "TUTOR") {
+            return NextResponse.json(
+                { error: "Tutors can respond to student requests, not post them." },
+                { status: 403 }
+            );
+        }
 
         const rawBody = await request.json();
         const payloadToValidate = {
@@ -77,6 +83,19 @@ export async function POST(request) {
             studentEmail: user?.email || rawBody.studentEmail,
             studentName: rawBody.studentName || user?.user_metadata?.full_name || user?.user_metadata?.name || "Student",
         };
+
+        if (payloadToValidate.studentEmail) {
+            const matchingTutor = await prisma.tutor.findFirst({
+                where: { email: { equals: payloadToValidate.studentEmail.trim(), mode: "insensitive" } },
+                select: { id: true },
+            });
+            if (matchingTutor) {
+                return NextResponse.json(
+                    { error: "Tutors can respond to student requests, not post them." },
+                    { status: 403 }
+                );
+            }
+        }
 
         const validation = tuitionRequestSchema.safeParse(payloadToValidate);
         if (!validation.success) {
