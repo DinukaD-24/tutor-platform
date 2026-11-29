@@ -43,7 +43,8 @@ const presetSyllabuses = [
     "National Languages",
     "Foreign Languages",
     "IT, Software & Engineering",
-    "Arts, Music & Creative"
+    "Arts, Music & Creative",
+    "Extra-Curricular & Tech Skills",
 ];
 const presetGrades = ["Grade 1 - 5", "Grade 6 - 9", "Local O/L (Grade 10-11)", "Local A/L (Grade 12-13)", "AS / A2 Level", "University Level", "Other / All Ages"];
 
