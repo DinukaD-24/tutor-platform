@@ -6,8 +6,7 @@ import HowItWorksSection    from "@/components/home/HowItWorksSection";
 import TestimonialsSection  from "@/components/home/TestimonialsSection";
 import { getSiteStats, getTopReviews } from "@/utils/getData";
 
-// ISR: Cache on Edge CDN and revalidate at most once every hour (reduces ISR writes)
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 export default async function Home() {
     const stats = await getSiteStats().catch(() => null);

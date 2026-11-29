@@ -9,8 +9,7 @@ import {
     MessageSquare, X, User, Globe, MapPin, Users, Clock
 } from "lucide-react";
 
-// ISR: Cache tutor profile page at edge, revalidate once per hour (reduces ISR writes)
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }) {
     const { tutorId } = await params;

@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { createClient } from "@/utils/supabase/server";
 import { tuitionRequestSchema } from "@/lib/validations";
 
+export const dynamic = "force-dynamic";
+
 
 export async function GET(request) {
     try {

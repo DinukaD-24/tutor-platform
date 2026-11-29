@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { requireStudent } from "@/lib/auth";
 import { createClient } from "@/utils/supabase/server";
 
+export const dynamic = "force-dynamic";
+
 export async function POST(request) {
   try {
     const auth = await requireStudent();

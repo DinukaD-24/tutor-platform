@@ -4,6 +4,8 @@ import { requireAdmin } from "@/lib/auth";
 import { resend } from "@/lib/resend";
 import { tutorHubEmailTemplate } from "@/lib/emailTemplate";
 
+export const dynamic = "force-dynamic";
+
 
 export async function GET(request) {
   try {

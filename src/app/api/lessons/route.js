@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { requireTutor } from "@/lib/auth";
 import { extractYoutubeId } from "@/utils/youtube";
 
+export const dynamic = "force-dynamic";
+
 
 // Format helper: capitalize first letter of each word cleanly
 function formatName(str) {
