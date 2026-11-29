@@ -1,8 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import TutorsClient from "@/components/tutor/TutorsClient";
 
-// ISR: regenerate this page at most once per hour (reduces ISR writes)
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 const PAGE_SIZE = 12;
 
@@ -57,4 +56,5 @@ export default async function TutorPage() {
       pageSize={PAGE_SIZE}
     />
   );
-}
+}
+

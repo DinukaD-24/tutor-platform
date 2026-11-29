@@ -8,9 +8,6 @@ export const metadata = {
   description: "Browse free educational video lessons, revisions, and tutorials published by top verified tutors in Sri Lanka.",
 };
 
-// ISR: revalidate videos library every hour (reduces ISR writes)
-export const revalidate = 3600;
-
 export default async function VideosPage() {
   const videos = await getAllVideos();
 
