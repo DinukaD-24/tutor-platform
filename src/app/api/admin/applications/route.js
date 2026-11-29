@@ -128,6 +128,7 @@ export async function POST(request) {
         "software & engineering":              "IT, Software & Engineering",
         "it software":                         "IT, Software & Engineering",
         "it, software and engineering":        "IT, Software & Engineering",
+        "extra-curricular & tech skills":      "IT, Software & Engineering",
         // Arts
         "music & creative":                    "Arts, Music & Creative",
         "arts":                                "Arts, Music & Creative",
