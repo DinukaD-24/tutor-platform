@@ -79,7 +79,7 @@ export async function POST(request) {
                         Hello ${tuitionReq.studentName}, verified educator <strong>${tutor.name}</strong> saw your tuition request for <strong>${tuitionReq.subject} (${tuitionReq.syllabus})</strong> on TutorHub.LK and sent you an offer message:
                     </p>
 
-                    {/* Tutor Profile Summary Card */}
+                    <!-- Tutor Profile Summary Card -->
                     <div style="background: #f0fdf8; border: 1px solid #a7f3d0; border-radius: 12px; padding: 20px; margin-bottom: 24px;">
                         <table style="width: 100%; border-collapse: collapse;">
                             <tr>
