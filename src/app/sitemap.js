@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 
-// ISR: Cache sitemap for 24 hours
-export const revalidate = 86400;
+// Dynamic rendering to eliminate Vercel ISR writes
+export const dynamic = "force-dynamic";
 
 export default async function sitemap() {
   const baseUrl = "https://www.tutorhub.lk";
