@@ -1,8 +1,8 @@
 import { getSyllabus } from "@/utils/getData";
 import Link from "next/link";
 import { ChevronRight, Layers, ArrowRight } from "lucide-react";
-// ISR: Cache curriculum taxonomy for 1 hour
-export const revalidate = 3600;
+// Dynamic rendering to eliminate Vercel ISR writes
+export const dynamic = "force-dynamic";
 
 export default async function SyllabusDetailPage({ params }) {
     const { syllabusSlug } = await params;

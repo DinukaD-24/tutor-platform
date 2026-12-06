@@ -4,8 +4,8 @@ import {
     Users, BookOpen, Award, TrendingUp, HelpCircle, ChevronDown
 } from "lucide-react";
 import { getSiteStats } from "@/utils/getData";
-// ISR: Regenerate About page at most once per hour
-export const revalidate = 3600;
+// Dynamic rendering to eliminate Vercel ISR writes
+export const dynamic = "force-dynamic";
 
 const timeline = [
     { year: "April 2026", title: "The Concept & Vision", desc: "TutorHub.LK was conceived by engineering undergraduates to solve Sri Lanka's fragmented tutor discovery process with a clean, structured directory." },
