@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 import PlatformReviewCard from "@/components/dashboard/PlatformReviewCard";
+import MatchingRequestsBanner from "@/components/dashboard/MatchingRequestsBanner";
 import { CANONICAL_SYLLABUSES, SYLLABUS_GRADES_MAP, getGradesForSyllabuses } from "@/constants/curriculum";
 import {
     LayoutDashboard, BookOpen, Upload, FileText,
@@ -399,6 +400,9 @@ export default function DashboardClient({ tutor: initialTutor }) {
 
                         {activeTab === "Overview" && (
                             <>
+                                {/* Open Tuition Requests Matching This Tutor */}
+                                <MatchingRequestsBanner />
+
                                 {/* Welcome & Platform Guide Banner */}
                                 <div className="bg-gradient-to-br from-teal-900 via-primary-dark to-teal-950 text-white rounded-3xl p-6 md:p-8 shadow-lg space-y-5 border border-teal-800/50 relative overflow-hidden">
                                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-4">
