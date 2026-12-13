@@ -36,7 +36,8 @@ export const contactMessageSchema = z.object({
  * Validation schema for Student Tuition Requests
  */
 export const tuitionRequestSchema = z.object({
-  studentName: z.string().min(2, "Student name must be at least 2 characters"),
+  studentName: z.string().min(2, "Your name must be at least 2 characters"),
+  posterRole: z.enum(["Student", "Parent", "Guardian"]).optional().default("Student"),
   studentEmail: z.string().email("Valid email address is required"),
   syllabus: z.string().min(2, "Syllabus selection is required"),
   gradeOrAge: z.string().min(1, "Grade or age target is required"),

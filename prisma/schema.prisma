@@ -234,7 +234,8 @@ model Student {
 model TuitionRequest {
   id           String                  @id @default(cuid())
   studentId    String?
-  studentName  String
+  studentName  String                  // Private name - kept for internal records only
+  posterRole   String                  @default("Student") // Student | Parent | Guardian (shown publicly)
   studentEmail String                  // Private email - used for dispatching contact messages
   syllabus     String                  // Local A/L, Local O/L, Edexcel, Cambridge, Other / Custom
   gradeOrAge   String                  // e.g. Grade 11, Age 15, Adult Learner

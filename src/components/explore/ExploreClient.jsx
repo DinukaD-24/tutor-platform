@@ -40,6 +40,7 @@ export default function ExploreClient() {
     const [formLocation, setFormLocation] = useState("");
     const [formMessage, setFormMessage] = useState("");
     const [formStudentName, setFormStudentName] = useState("");
+    const [formPosterRole, setFormPosterRole] = useState("");
     const [formStudentEmail, setFormStudentEmail] = useState("");
     const [submittingReq, setSubmittingReq] = useState(false);
     const [createError, setCreateError] = useState("");
@@ -114,8 +115,8 @@ export default function ExploreClient() {
             setCreateError("Tutors can respond to student requests, not post them.");
             return;
         }
-        if (!formSyllabus || !formGradeOrAge.trim() || !formMedium || !formClassType || !formMode) {
-            setCreateError("Please select Syllabus, Grade/Level, Medium, Class Type, and Class Mode.");
+        if (!formPosterRole || !formSyllabus || !formGradeOrAge.trim() || !formMedium || !formClassType || !formMode) {
+            setCreateError("Please select Posted By, Syllabus, Grade/Level, Medium, Class Type, and Class Mode.");
             return;
         }
         if (!formSubject.trim() || !formMessage.trim()) {
@@ -130,6 +131,7 @@ export default function ExploreClient() {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     studentName: formStudentName,
+                    posterRole: formPosterRole,
                     studentEmail: formStudentEmail,
                     syllabus: formSyllabus,
                     gradeOrAge: formGradeOrAge,
@@ -145,6 +147,7 @@ export default function ExploreClient() {
             if (res.ok) {
                 const data = await res.json();
                 setShowCreateModal(false);
+                setFormPosterRole("");
                 setFormSyllabus("");
                 setFormGradeOrAge("");
                 setIsCustomGrade(false);
@@ -462,7 +465,7 @@ export default function ExploreClient() {
                                                 <div className="w-6 h-6 rounded-full bg-[#e6f7f2] border border-[#c2edd9] flex items-center justify-center text-[#0d8a6e]">
                                                     <User size={12} />
                                                 </div>
-                                                <span>Requested by {req.studentName || "Student"}</span>
+                                                <span>Requested by {req.posterRole || "Student"}</span>
                                             </div>
 
                                             {/* Contact Student Action Button (Only for Tutors) */}
@@ -470,7 +473,7 @@ export default function ExploreClient() {
                                                 <button
                                                     onClick={() => {
                                                         setContactingReq(req);
-                                                        setContactMessage(`Hello ${req.studentName}, I am ${tutorProfile?.name || "a verified tutor"} on TutorHub.LK. I saw your tuition request for ${req.subject} and I'd be happy to guide you!`);
+                                                        setContactMessage(`Hello, I am ${tutorProfile?.name || "a verified tutor"} on TutorHub.LK. I saw your tuition request for ${req.subject} and I'd be happy to guide you!`);
                                                     }}
                                                     className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0d8a6e] hover:bg-[#096d57] text-white font-extrabold text-xs rounded-full shadow-md transition-all cursor-pointer"
                                                 >
@@ -524,15 +527,29 @@ export default function ExploreClient() {
                             )}
 
                             <form onSubmit={handleCreateSubmit} className="space-y-4 text-xs">
-                                {/* Student Info Row */}
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                {/* Poster Role & Private Info Row */}
+                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                     <div className="space-y-1">
-                                        <label className="font-extrabold text-gray-400 uppercase tracking-wider block">Your Display Name *</label>
+                                        <label className="font-extrabold text-gray-400 uppercase tracking-wider block">Posted By *</label>
+                                        <select
+                                            value={formPosterRole}
+                                            required
+                                            onChange={(e) => setFormPosterRole(e.target.value)}
+                                            className="w-full border border-gray-200 bg-white rounded-xl px-3 py-2 text-dark font-semibold outline-none focus:border-[#0d8a6e]"
+                                        >
+                                            <option value="">Select role...</option>
+                                            <option value="Student">Student</option>
+                                            <option value="Parent">Parent</option>
+                                            <option value="Guardian">Guardian</option>
+                                        </select>
+                                    </div>
+                                    <div className="space-y-1">
+                                        <label className="font-extrabold text-gray-400 uppercase tracking-wider block">Your Name (Kept Private) *</label>
                                         <input
                                             type="text"
                                             value={formStudentName}
                                             onChange={(e) => setFormStudentName(e.target.value)}
-                                            placeholder="e.g. Ruwan K."
+                                            placeholder="For TutorHub records only"
                                             required
                                             className="w-full border border-gray-200 bg-gray-50/50 rounded-xl px-3 py-2 text-dark font-semibold outline-none focus:border-[#0d8a6e]"
                                         />
@@ -694,6 +711,9 @@ export default function ExploreClient() {
                                         required
                                         className="w-full border border-gray-200 bg-gray-50/50 rounded-xl p-3 text-dark font-semibold outline-none focus:border-[#0d8a6e]"
                                     />
+                                    <p className="text-[11px] text-gray-400">
+                                        Your name and email are never displayed publicly. Please do not include phone numbers or emails in the description — verified tutors will contact you privately through TutorHub.
+                                    </p>
                                 </div>
 
                                 <div className="flex justify-end gap-3 pt-3 border-t border-gray-100">
