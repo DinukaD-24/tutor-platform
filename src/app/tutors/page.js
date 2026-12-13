@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import TutorsClient from "@/components/tutor/TutorsClient";
+import { maskContactInfo } from "@/lib/maskContactInfo";
 
 export const dynamic = "force-dynamic";
 
@@ -28,15 +29,15 @@ function serializeTutor(tutor) {
     location: tutor.location,
     qualifications: tutor.qualifications,
     specializations: tutor.specializations,
-    teachingStyle: tutor.teachingStyle,
-    bio: tutor.bio,
+    teachingStyle: maskContactInfo(tutor.teachingStyle),
+    bio: maskContactInfo(tutor.bio),
   };
 }
 
 export const metadata = {
   title: "Find a Tutor | TutorHub Sri Lanka",
   description:
-    "Search and filter verified tutors by subject, syllabus, class format and budget. Find your perfect tutor for Local A/L, O/L, Cambridge, Edexcel and more.",
+    "Search and filter verified tutors by syllabus, grade, subject, medium, and class format across Local (Grade 1–A/L), Cambridge (CAIE), Edexcel / Pearson, and Other programs.",
 };
 
 export default async function TutorPage() {

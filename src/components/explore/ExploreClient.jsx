@@ -353,7 +353,7 @@ export default function ExploreClient() {
 
                             {/* Info Box */}
                             <div className="bg-[#f0fdf9] border border-[#c2edd9] p-3.5 rounded-2xl text-xs text-gray-600 space-y-1">
-                                <p className="font-extrabold text-[#0d8a6e]">🔒 Student Privacy Protected</p>
+                                <p className="font-extrabold text-[#0d8a6e]">Student Privacy Protected</p>
                                 <p className="text-[11px] leading-relaxed">
                                     Student contact details are kept private. Verified tutors click &ldquo;Contact Student&rdquo; to dispatch offers safely.
                                 </p>

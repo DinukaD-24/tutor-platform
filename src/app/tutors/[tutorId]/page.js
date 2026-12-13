@@ -1,4 +1,6 @@
 import { getTutorById } from "@/utils/getData";
+import { createClient } from "@/utils/supabase/server";
+import { maskContactInfo } from "@/lib/maskContactInfo";
 import Link from "next/link";
 import AddReviewModal from "@/components/tutor/AddReviewModal";
 import TutorContactChannels from "@/components/tutor/TutorContactChannels";
@@ -23,8 +25,9 @@ export async function generateMetadata({ params }) {
     }
 
     const title = `${tutor.name} (${tutor.subject || "Verified Tutor"}) — Tutor Profile | TutorHub.LK`;
-    const description = (tutor.bio && tutor.bio.trim().length > 10)
-        ? tutor.bio.slice(0, 160).trim()
+    const safeBio = maskContactInfo(tutor.bio || "", "").trim();
+    const description = (safeBio.length > 10)
+        ? safeBio.slice(0, 160).trim()
         : `Connect with ${tutor.name}, verified ${tutor.subject || "academic"} tutor on TutorHub.LK. Explore qualifications, teaching experience, and video lessons.`;
     const imageUrl = tutor.image || "https://www.tutorhub.lk/logo.png";
 
@@ -48,7 +51,12 @@ export async function generateMetadata({ params }) {
 
 export default async function TutorProfilePage({ params }) {
     const { tutorId } = await params;
-    const tutor = await getTutorById(tutorId);
+    const [tutor, supabase] = await Promise.all([
+        getTutorById(tutorId),
+        createClient(),
+    ]);
+    const { data: { user } } = await supabase.auth.getUser().catch(() => ({ data: { user: null } }));
+    const isLoggedIn = Boolean(user);
 
     if (!tutor) {
         return (
@@ -178,17 +186,29 @@ export default async function TutorProfilePage({ params }) {
                                     )}
                                 </div>
 
-                                {/* Stats */}
-                                <div className="flex items-center gap-5 text-xs text-teal-200/70 border-t border-white/10 pt-3">
-                                    <div className="flex items-center gap-1.5">
-                                        <Users size={13} className="text-[#2eedc4]/60" />
-                                        <span><strong className="text-white font-extrabold">{tutor.studentsCount || 0}</strong> Active Students</span>
+                                {/* Stats — only show meaningful non-zero metrics */}
+                                {((tutor.studentsCount || 0) > 0 || (tutor.lessonsCount || 0) > 0 || (tutor.videos?.length || 0) > 0) && (
+                                    <div className="flex flex-wrap items-center gap-5 text-xs text-teal-200/70 border-t border-white/10 pt-3">
+                                        {(tutor.studentsCount || 0) > 0 && (
+                                            <div className="flex items-center gap-1.5">
+                                                <Users size={13} className="text-[#2eedc4]/60" />
+                                                <span><strong className="text-white font-extrabold">{tutor.studentsCount}</strong> Active Students</span>
+                                            </div>
+                                        )}
+                                        {(tutor.lessonsCount || 0) > 0 && (
+                                            <div className="flex items-center gap-1.5">
+                                                <Clock size={13} className="text-[#2eedc4]/60" />
+                                                <span><strong className="text-white font-extrabold">{tutor.lessonsCount}</strong> Lessons Conducted</span>
+                                            </div>
+                                        )}
+                                        {(tutor.videos?.length || 0) > 0 && (
+                                            <div className="flex items-center gap-1.5">
+                                                <Play size={13} className="text-[#2eedc4]/60" />
+                                                <span><strong className="text-white font-extrabold">{tutor.videos.length}</strong> Sample {tutor.videos.length === 1 ? "Video" : "Videos"}</span>
+                                            </div>
+                                        )}
                                     </div>
-                                    <div className="flex items-center gap-1.5">
-                                        <Clock size={13} className="text-[#2eedc4]/60" />
-                                        <span><strong className="text-white font-extrabold">{tutor.lessonsCount || 0}</strong> Total Lessons Conducted</span>
-                                    </div>
-                                </div>
+                                )}
 
                                 {/* VERIFIED badge bottom-left absolute */}
                                 <div className="absolute bottom-4 left-5 flex items-center gap-1 bg-white/10 border border-[#2eedc4]/30 backdrop-blur-sm rounded-xl px-2.5 py-1">
@@ -210,7 +230,9 @@ export default async function TutorProfilePage({ params }) {
                                 <h2 className="text-lg font-extrabold text-dark tracking-tight">About the Educator</h2>
                             </div>
 
-                            <p className="text-gray-600 text-sm leading-relaxed whitespace-pre-line">{tutor.bio}</p>
+                            <p className="text-gray-600 text-sm leading-relaxed whitespace-pre-line">
+                                {isLoggedIn ? tutor.bio : maskContactInfo(tutor.bio)}
+                            </p>
 
                             {tutor.teachingStyle && (
                                 <div className="bg-[#f0fdf9] border border-[#c2edd9] rounded-2xl p-4 flex items-start gap-3">
@@ -219,7 +241,9 @@ export default async function TutorProfilePage({ params }) {
                                     </div>
                                     <div>
                                         <p className="text-xs font-extrabold text-[#0d8a6e] mb-1">Teaching Methodology</p>
-                                        <p className="text-xs text-gray-500 leading-relaxed italic">{tutor.teachingStyle}</p>
+                                        <p className="text-xs text-gray-500 leading-relaxed italic">
+                                            {isLoggedIn ? tutor.teachingStyle : maskContactInfo(tutor.teachingStyle)}
+                                        </p>
                                     </div>
                                 </div>
                             )}

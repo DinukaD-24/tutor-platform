@@ -274,7 +274,7 @@ export default function TutorsClient({ initialTutors, initialTotal, pageSize }) 
               <div className="space-y-3">
                 <h3 className="text-xs font-bold text-dark uppercase tracking-wider">Medium</h3>
                 <div className="space-y-2.5">
-                  {["Sinhala", "English"].map((m) => (
+                  {["Sinhala", "English", "Tamil"].map((m) => (
                     <label key={m} className="flex items-center gap-2 text-xs text-gray-500 cursor-pointer hover:text-dark">
                       <input
                         type="checkbox"

@@ -6,7 +6,7 @@ export default function HeroContent() {
         <div className="space-y-8">
             <div className="space-y-5">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider text-primary bg-primary/10">
-                    TutorHub.LK — Sri Lanka's Tutor Discovery Platform
+                    TutorHub.LK — Sri Lanka&apos;s Tutor Discovery Platform
                 </span>
 
                 <h1 className="text-4xl md:text-6xl font-black leading-tight text-dark tracking-tight">
@@ -16,7 +16,7 @@ export default function HeroContent() {
                 </h1>
 
                 <p className="text-gray-500 text-lg leading-relaxed max-w-lg">
-                    TutorHub.LK is Sri Lanka's tutor discovery platform connecting students with verified tutors across Local A/L, O/L, Edexcel, and Cambridge syllabuses. Browse subjects, compare teaching styles, and connect directly with qualified educators.
+                    TutorHub.LK is Sri Lanka&apos;s tutor discovery platform connecting students with verified tutors across Local (Grade 1–A/L), Cambridge (CAIE), Edexcel / Pearson, and Other skill programs. Browse subjects, post tuition requests, and connect directly with qualified educators.
                 </p>
             </div>
 
