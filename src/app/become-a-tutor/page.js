@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { Award, ShieldCheck, Zap, Send, CheckCircle, Users, BookOpen, TrendingUp, MapPin, Globe } from "lucide-react";
-import { CANONICAL_SYLLABUSES, CANONICAL_GRADES } from "@/constants/curriculum";
+import { CANONICAL_SYLLABUSES, SYLLABUS_GRADES_MAP, getGradesForSyllabuses } from "@/constants/curriculum";
 
 const benefits = [
     {
@@ -34,7 +34,6 @@ const stats = [
 ];
 
 const presetSyllabuses = CANONICAL_SYLLABUSES;
-const presetGrades = CANONICAL_GRADES;
 
 export default function BecomeATutorPage() {
     const [submitted, setSubmitted] = useState(false);
@@ -109,7 +108,10 @@ export default function BecomeATutorPage() {
     };
 
     const handleRemoveSyllabus = (sylToRemove) => {
-        setSyllabusesList(syllabusesList.filter((s) => s !== sylToRemove));
+        const nextSyllabuses = syllabusesList.filter((s) => s !== sylToRemove);
+        setSyllabusesList(nextSyllabuses);
+        const allowedGrades = new Set(getGradesForSyllabuses(nextSyllabuses));
+        setGradesList((prev) => prev.filter((g) => allowedGrades.has(g)));
     };
 
     // Grade handlers
@@ -414,11 +416,11 @@ export default function BecomeATutorPage() {
                                             </span>
                                         </div>
                                         <p className="text-[11px] text-gray-500 leading-relaxed">
-                                            Select <strong>only the syllabuses you actively teach</strong>. Pick 1–3 that best describe your teaching scope — avoid selecting all options.
+                                            Select <strong>only the syllabuses you actively teach</strong>. Your target grades &amp; levels below will update automatically.
                                         </p>
                                         
-                                        {/* Quick Preset Buttons — toggle style */}
-                                        <div className="flex flex-wrap gap-1.5 mb-2">
+                                        {/* Exact 4 Canonical Syllabus Toggle Buttons */}
+                                        <div className="flex flex-wrap gap-2 mb-2">
                                             {presetSyllabuses.map((preset) => {
                                                 const isSelected = syllabusesList.includes(preset);
                                                 return (
@@ -426,10 +428,10 @@ export default function BecomeATutorPage() {
                                                         key={preset}
                                                         type="button"
                                                         onClick={() => isSelected ? handleRemoveSyllabus(preset) : handleAddSyllabus(preset)}
-                                                        className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg transition-colors cursor-pointer border ${
+                                                        className={`px-3 py-1.5 text-xs font-bold rounded-xl transition-colors cursor-pointer border ${
                                                             isSelected
-                                                                ? "bg-primary text-white border-primary"
-                                                                : "bg-gray-100 hover:bg-primary/10 hover:text-primary border-transparent"
+                                                                ? "bg-primary text-white border-primary shadow-xs"
+                                                                : "bg-gray-100 text-gray-600 hover:bg-primary/10 hover:text-primary border-transparent"
                                                         }`}
                                                     >
                                                         {isSelected ? "✓ " : "+ "}{preset}
@@ -437,71 +439,50 @@ export default function BecomeATutorPage() {
                                                 );
                                             })}
                                         </div>
-
-                                        {syllabusesList.length >= 4 && (
-                                            <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
-                                                ⚠️ You&apos;ve selected {syllabusesList.length} syllabuses. Please only keep the ones directly relevant to your subjects — this helps students find you accurately.
-                                            </p>
-                                        )}
-
-                                        <div className="flex items-center gap-2">
-                                            <input
-                                                type="text"
-                                                value={syllabusInput}
-                                                onChange={(e) => setSyllabusInput(e.target.value)}
-                                                onKeyDown={(e) => {
-                                                    if (e.key === "Enter") {
-                                                        e.preventDefault();
-                                                        handleAddSyllabus();
-                                                    }
-                                                }}
-                                                placeholder="Or type a custom syllabus..."
-                                                className="flex-1 border border-gray-100 bg-gray-50/50 rounded-xl px-3.5 py-2.5 text-sm text-dark placeholder-gray-400 focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all"
-                                            />
-                                            <button
-                                                type="button"
-                                                onClick={() => handleAddSyllabus()}
-                                                className="px-4 py-2.5 bg-primary text-white font-bold text-xs rounded-xl hover:bg-primary-dark transition-all cursor-pointer shrink-0"
-                                            >
-                                                + Add
-                                            </button>
-                                        </div>
-                                        
-                                        {syllabusesList.length > 0 && (
-                                            <div className="flex flex-wrap gap-2 pt-1">
-                                                {syllabusesList.map((syl) => (
-                                                    <span key={syl} className="inline-flex items-center gap-1.5 px-3 py-1 bg-primary-dark/10 text-primary-dark border border-primary-dark/20 rounded-xl text-xs font-bold">
-                                                        {syl}
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => handleRemoveSyllabus(syl)}
-                                                            className="hover:text-red-500 font-bold ml-1 cursor-pointer"
-                                                        >
-                                                            ×
-                                                        </button>
-                                                    </span>
-                                                ))}
-                                            </div>
-                                        )}
                                     </div>
 
-                                    {/* Target Grades / Levels Tag Input */}
-                                    <div className="space-y-2">
-                                        <label className="block text-[10px] font-bold text-dark uppercase tracking-wider">Target Grades & Levels (Optional)</label>
+                                    {/* Target Grades / Levels — cascades from selected syllabuses */}
+                                    <div className="space-y-3">
+                                        <label className="block text-[10px] font-bold text-dark uppercase tracking-wider">Target Grades &amp; Levels</label>
                                         
-                                        {/* Quick Preset Buttons */}
-                                        <div className="flex flex-wrap gap-1.5 mb-2">
-                                            {presetGrades.map((preset) => (
-                                                <button
-                                                    key={preset}
-                                                    type="button"
-                                                    onClick={() => handleAddGrade(preset)}
-                                                    className="px-2.5 py-1 text-[11px] font-semibold bg-gray-100 hover:bg-emerald-50 hover:text-emerald-700 rounded-lg transition-colors cursor-pointer"
-                                                >
-                                                    + {preset}
-                                                </button>
-                                            ))}
-                                        </div>
+                                        {syllabusesList.length === 0 ? (
+                                            <p className="text-xs text-gray-400 bg-gray-50 border border-dashed border-gray-200 rounded-xl px-4 py-3">
+                                                Select at least one syllabus above to choose your target grades &amp; levels.
+                                            </p>
+                                        ) : (
+                                            <div className="space-y-3">
+                                                {syllabusesList.map((syl) => {
+                                                    const options = SYLLABUS_GRADES_MAP[syl] || [];
+                                                    if (options.length === 0) return null;
+                                                    return (
+                                                        <div key={syl} className="bg-gray-50/70 border border-gray-100 rounded-2xl p-3 space-y-2">
+                                                            <span className="text-[10px] font-extrabold text-primary uppercase tracking-wider block">
+                                                                {syl}
+                                                            </span>
+                                                            <div className="flex flex-wrap gap-1.5">
+                                                                {options.map((preset) => {
+                                                                    const isSelected = gradesList.includes(preset);
+                                                                    return (
+                                                                        <button
+                                                                            key={preset}
+                                                                            type="button"
+                                                                            onClick={() => isSelected ? handleRemoveGrade(preset) : handleAddGrade(preset)}
+                                                                            className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg transition-colors cursor-pointer border ${
+                                                                                isSelected
+                                                                                    ? "bg-emerald-600 text-white border-emerald-600"
+                                                                                    : "bg-white text-gray-600 hover:bg-emerald-50 hover:text-emerald-700 border-gray-200"
+                                                                            }`}
+                                                                        >
+                                                                            {isSelected ? "✓ " : "+ "}{preset}
+                                                                        </button>
+                                                                    );
+                                                                })}
+                                                            </div>
+                                                        </div>
+                                                    );
+                                                })}
+                                            </div>
+                                        )}
 
                                         <div className="flex items-center gap-2">
                                             <input
@@ -514,7 +495,7 @@ export default function BecomeATutorPage() {
                                                         handleAddGrade();
                                                     }
                                                 }}
-                                                placeholder="Type grade level or click presets above..."
+                                                placeholder="Optional: add a specific grade or level..."
                                                 className="flex-1 border border-gray-100 bg-gray-50/50 rounded-xl px-3.5 py-2.5 text-sm text-dark placeholder-gray-400 focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 outline-none transition-all"
                                             />
                                             <button

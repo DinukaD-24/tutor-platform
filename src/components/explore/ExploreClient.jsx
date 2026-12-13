@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { createClient } from "@/utils/supabase/client";
+import { CANONICAL_SYLLABUSES, SYLLABUS_GRADES_MAP } from "@/constants/curriculum";
 import {
     Plus, Search, SlidersHorizontal, RefreshCw, Mail,
     MapPin, Globe, Clock, CheckCircle2, AlertCircle,
@@ -514,28 +515,49 @@ export default function ExploreClient() {
                                 {/* Syllabus & Target Grade/Age */}
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                     <div className="space-y-1">
-                                        <label className="font-extrabold text-gray-400 uppercase tracking-wider block">Syllabus / Category *</label>
+                                        <label className="font-extrabold text-gray-400 uppercase tracking-wider block">Syllabus *</label>
                                         <select
                                             value={formSyllabus}
-                                            onChange={(e) => setFormSyllabus(e.target.value)}
+                                            onChange={(e) => {
+                                                const next = e.target.value;
+                                                setFormSyllabus(next);
+                                                setFormGradeOrAge((SYLLABUS_GRADES_MAP[next] || [])[0] || "");
+                                            }}
                                             className="w-full border border-gray-200 bg-white rounded-xl px-3 py-2 text-dark font-semibold outline-none focus:border-[#0d8a6e]"
                                         >
-                                            <option value="Local">Local</option>
-                                            <option value="Cambridge (CAIE)">Cambridge (CAIE)</option>
-                                            <option value="Edexcel / Pearson">Edexcel / Pearson</option>
-                                            <option value="Other">Other</option>
+                                            {CANONICAL_SYLLABUSES.map((s) => (
+                                                <option key={s} value={s}>{s}</option>
+                                            ))}
                                         </select>
                                     </div>
                                     <div className="space-y-1">
-                                        <label className="font-extrabold text-gray-400 uppercase tracking-wider block">Grade Level or Age Group *</label>
-                                        <input
-                                            type="text"
-                                            value={formGradeOrAge}
-                                            onChange={(e) => setFormGradeOrAge(e.target.value)}
-                                            placeholder="e.g. Grade 11, Age 15, or Adult Learner"
-                                            required
-                                            className="w-full border border-gray-200 bg-gray-50/50 rounded-xl px-3 py-2 text-dark font-semibold outline-none focus:border-[#0d8a6e]"
-                                        />
+                                        <label className="font-extrabold text-gray-400 uppercase tracking-wider block">Grade / Level *</label>
+                                        <select
+                                            value={(SYLLABUS_GRADES_MAP[formSyllabus] || []).includes(formGradeOrAge) ? formGradeOrAge : "__custom__"}
+                                            onChange={(e) => {
+                                                if (e.target.value === "__custom__") {
+                                                    setFormGradeOrAge("");
+                                                } else {
+                                                    setFormGradeOrAge(e.target.value);
+                                                }
+                                            }}
+                                            className="w-full border border-gray-200 bg-white rounded-xl px-3 py-2 text-dark font-semibold outline-none focus:border-[#0d8a6e]"
+                                        >
+                                            {(SYLLABUS_GRADES_MAP[formSyllabus] || []).map((g) => (
+                                                <option key={g} value={g}>{g}</option>
+                                            ))}
+                                            <option value="__custom__">Other / Specific Grade...</option>
+                                        </select>
+                                        {!(SYLLABUS_GRADES_MAP[formSyllabus] || []).includes(formGradeOrAge) && (
+                                            <input
+                                                type="text"
+                                                value={formGradeOrAge}
+                                                onChange={(e) => setFormGradeOrAge(e.target.value)}
+                                                placeholder="e.g. Grade 9, Age 15, or Adult Learner"
+                                                required
+                                                className="w-full mt-1.5 border border-gray-200 bg-gray-50/50 rounded-xl px-3 py-2 text-dark font-semibold outline-none focus:border-[#0d8a6e]"
+                                            />
+                                        )}
                                     </div>
                                 </div>
 
