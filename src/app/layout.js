@@ -18,7 +18,7 @@ const geistMono = Geist_Mono({
 export const metadata = {
   metadataBase: new URL("https://www.tutorhub.lk"),
   title: "TutorHub.LK | Sri Lanka's Tutor Discovery & Learning Platform",
-  description: "TutorHub.LK connects Sri Lankan students with qualified, verified tutors across Local A/L, O/L, Edexcel, and Cambridge syllabuses. Browse subjects, compare teaching styles, and find your ideal tutor.",
+  description: "TutorHub.LK connects Sri Lankan students with qualified, verified tutors across Local (Grade 1–A/L), Cambridge (CAIE), Edexcel / Pearson, and Other skill programs. Browse subjects, post tuition requests, and find your ideal tutor.",
   icons: {
     icon: [
       { url: "/icon.png", sizes: "512x512", type: "image/png" },
@@ -32,7 +32,7 @@ export const metadata = {
   openGraph: {
     title: "TutorHub.LK",
     siteName: "TutorHub.LK",
-    description: "TutorHub.LK connects Sri Lankan students with qualified, verified tutors across Local A/L, O/L, Edexcel, and Cambridge syllabuses.",
+    description: "TutorHub.LK connects Sri Lankan students with qualified, verified tutors across Local (Grade 1–A/L), Cambridge (CAIE), Edexcel / Pearson, and Other programs.",
     url: "https://www.tutorhub.lk",
     type: "website",
     images: [
@@ -47,7 +47,7 @@ export const metadata = {
   twitter: {
     card: "summary",
     title: "TutorHub.LK | Sri Lanka's Tutor Discovery & Learning Platform",
-    description: "Find qualified tutors across Local A/L, O/L, Edexcel, and Cambridge syllabuses.",
+    description: "Find qualified tutors across Local (Grade 1–A/L), Cambridge (CAIE), Edexcel / Pearson, and Other programs.",
     images: ["https://www.tutorhub.lk/logo.png"],
   },
 };

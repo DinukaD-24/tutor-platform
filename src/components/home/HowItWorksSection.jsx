@@ -5,7 +5,7 @@ export default function HowItWorksSection() {
     const steps = [
         {
             title: "Browse Subjects & Syllabuses",
-            desc: "Navigate through Local A/L, O/L, Edexcel, and Cambridge syllabuses to locate specific subject syllabuses and curriculum topics.",
+            desc: "Navigate through Local (Grade 1–A/L), Cambridge (CAIE), Edexcel / Pearson, and Other skill programs to locate the exact level and subject you need.",
             icon: <BookOpen className="text-primary group-hover:scale-110 transition-transform" size={24} />,
             badge: "Step 1",
         },
@@ -23,8 +23,8 @@ export default function HowItWorksSection() {
             badge: "Step 3",
         },
         {
-            title: "Connect & Begin Learning",
-            desc: "Reach out directly to arrange class schedules, request sessions, and start learning.",
+            title: "Connect or Post a Request",
+            desc: "Sign in to contact tutors directly, or post a tuition request on Explore and let matching verified tutors receive instant alerts and reach out to you.",
             icon: <MessageSquare className="text-primary group-hover:scale-110 transition-transform" size={24} />,
             badge: "Step 4",
         },
@@ -72,7 +72,7 @@ export default function HowItWorksSection() {
                             
                             {/* Visual Indicator Chips */}
                             <div className="flex flex-wrap gap-2 pt-6">
-                                {["Local A/L", "Local O/L", "Edexcel", "Cambridge"].map((tag) => (
+                                {["Local", "Cambridge (CAIE)", "Edexcel / Pearson", "Other"].map((tag) => (
                                     <span key={tag} className="text-[11px] font-extrabold text-gray-700 bg-white px-3 py-1 rounded-full border border-gray-200/80 shadow-2xs">
                                         {tag}
                                     </span>

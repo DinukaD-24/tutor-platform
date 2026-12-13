@@ -886,6 +886,9 @@ export default function BecomeATutorPage() {
                                             placeholder="Tell students about your teaching style, qualifications, and what makes your classes unique..."
                                             className="w-full border border-gray-100 bg-gray-50/50 rounded-xl px-3.5 py-3 text-sm text-dark placeholder-gray-400 focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all resize-none"
                                         />
+                                        <p className="text-[11px] text-gray-500">
+                                            Please do not include phone numbers, WhatsApp links, or email addresses in your bio or teaching style — only enter contact details in the dedicated fields above so your contact info stays protected behind student login.
+                                        </p>
                                     </div>
                                     
                                     {error && (

@@ -983,6 +983,9 @@ export default function DashboardClient({ tutor: initialTutor }) {
 
                                     <div>
                                         <label className="text-[10px] font-bold text-dark uppercase tracking-wider block mb-1">Biography / About You</label>
+                                        <p className="text-[10px] text-gray-400 mb-1.5">
+                                            Do not include phone numbers, WhatsApp links, or emails here — use the Contact Phone field above so your details stay protected behind student login.
+                                        </p>
                                         <textarea
                                             value={profileForm.bio}
                                             onChange={e => setProfileForm({ ...profileForm, bio: e.target.value })}

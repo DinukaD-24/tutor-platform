@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
+import { maskContactInfo } from "@/lib/maskContactInfo";
 
 const PAGE_SIZE = 12;
 
@@ -26,8 +27,8 @@ function serializeTutor(tutor) {
     location: tutor.location,
     qualifications: tutor.qualifications,
     specializations: tutor.specializations,
-    teachingStyle: tutor.teachingStyle,
-    bio: tutor.bio,
+    teachingStyle: maskContactInfo(tutor.teachingStyle),
+    bio: maskContactInfo(tutor.bio),
   };
 }
 
@@ -92,6 +93,30 @@ export async function GET(request) {
           languages: { hasSome: [m] },
         })),
       });
+    }
+
+    // Class type / teaching format (matches teachingStyle or bio)
+    if (formats.length > 0) {
+      const formatConditions = [];
+      for (const fmt of formats) {
+        const lower = fmt.toLowerCase();
+        if (lower.includes("paper")) {
+          formatConditions.push(
+            { teachingStyle: { contains: "paper", mode: "insensitive" } },
+            { bio: { contains: "paper", mode: "insensitive" } }
+          );
+        } else if (lower.includes("theory") || lower.includes("revision")) {
+          formatConditions.push(
+            { teachingStyle: { contains: "theory", mode: "insensitive" } },
+            { teachingStyle: { contains: "revision", mode: "insensitive" } },
+            { bio: { contains: "theory", mode: "insensitive" } },
+            { bio: { contains: "revision", mode: "insensitive" } }
+          );
+        }
+      }
+      if (formatConditions.length > 0) {
+        andConditions.push({ OR: formatConditions });
+      }
     }
 
     // Online / physical availability

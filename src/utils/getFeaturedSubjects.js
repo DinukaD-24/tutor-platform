@@ -3,30 +3,42 @@ import { getAllSyllabuses } from "@/utils/getData";
 export async function getFeaturedSubjects(limit = 8) {
   try {
     const syllabuses = await getAllSyllabuses();
-    const allSubjects = syllabuses.flatMap((syllabus) =>
-      syllabus.grades.flatMap((grade) =>
+
+    // Build per-syllabus subject lists, prioritizing subjects with topics first
+    const perSyllabus = syllabuses.map((syllabus) => {
+      const list = syllabus.grades.flatMap((grade) =>
         grade.subjects.map((subject) => ({
           ...subject,
           syllabus: syllabus.name,
           syllabusSlug: syllabus.slug,
           gradeSlug: grade.slug,
         }))
-      )
-    );
+      );
+      list.sort((a, b) => (b.topics?.length || 0) - (a.topics?.length || 0));
+      return list;
+    });
 
-    // Deduplicate by subject name to avoid showing duplicate subjects across grades
+    // Round-robin across all 4 syllabuses so Featured Subjects is balanced
     const seen = new Set();
     const uniqueSubjects = [];
+    let idx = 0;
 
-    for (const subject of allSubjects) {
-      const normalizedName = subject.name.trim().toLowerCase();
-      if (!seen.has(normalizedName)) {
-        seen.add(normalizedName);
-        uniqueSubjects.push(subject);
+    while (uniqueSubjects.length < limit) {
+      let addedInPass = false;
+      for (const list of perSyllabus) {
+        if (idx < list.length) {
+          const subject = list[idx];
+          const normalizedName = subject.name.trim().toLowerCase();
+          if (!seen.has(normalizedName)) {
+            seen.add(normalizedName);
+            uniqueSubjects.push(subject);
+            addedInPass = true;
+            if (uniqueSubjects.length >= limit) break;
+          }
+        }
       }
-      if (limit && uniqueSubjects.length >= limit) {
-        break;
-      }
+      if (!addedInPass && idx > 50) break;
+      idx++;
     }
 
     return uniqueSubjects;

@@ -138,15 +138,25 @@ export default function TutorCard({ tutor }) {
                     )}
                 </div>
 
-                {/* Micro Stats Grid */}
+                {/* Micro Info Grid (Format & Medium instead of always-0 counts) */}
                 <div className="grid grid-cols-2 gap-2 mt-3.5">
                     <div className="bg-gray-50/80 rounded-2xl p-2.5 text-center border border-gray-100">
-                        <span className="block text-[9px] font-extrabold text-gray-400 uppercase tracking-wider">Lessons</span>
-                        <strong className="block text-xs sm:text-sm font-black text-dark mt-0.5">{tutor.lessonsCount ?? 0}</strong>
+                        <span className="block text-[9px] font-extrabold text-gray-400 uppercase tracking-wider">Format</span>
+                        <strong className="block text-[11px] font-black text-dark mt-0.5 truncate">
+                            {tutor.onlineAvailable && tutor.physicalAvailable
+                                ? "Online & Physical"
+                                : tutor.onlineAvailable
+                                    ? "Online"
+                                    : tutor.physicalAvailable
+                                        ? "Physical"
+                                        : "Flexible"}
+                        </strong>
                     </div>
                     <div className="bg-gray-50/80 rounded-2xl p-2.5 text-center border border-gray-100">
-                        <span className="block text-[9px] font-extrabold text-gray-400 uppercase tracking-wider">Students</span>
-                        <strong className="block text-xs sm:text-sm font-black text-dark mt-0.5">{tutor.studentsCount ?? 0}</strong>
+                        <span className="block text-[9px] font-extrabold text-gray-400 uppercase tracking-wider">Medium</span>
+                        <strong className="block text-[11px] font-black text-dark mt-0.5 truncate">
+                            {tutor.languages?.length > 0 ? tutor.languages.slice(0, 2).join(", ") : "English"}
+                        </strong>
                     </div>
                 </div>
             </div>
