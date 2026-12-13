@@ -29,13 +29,14 @@ export default function ExploreClient() {
     const [showCreateModal, setShowCreateModal] = useState(false);
     const [contactingReq, setContactingReq] = useState(null);
 
-    // Form States for Create Request
-    const [formSyllabus, setFormSyllabus] = useState("Local");
-    const [formGradeOrAge, setFormGradeOrAge] = useState("Local A/L (Grade 12-13)");
+    // Form States for Create Request (empty by default so users consciously pick each field)
+    const [formSyllabus, setFormSyllabus] = useState("");
+    const [formGradeOrAge, setFormGradeOrAge] = useState("");
+    const [isCustomGrade, setIsCustomGrade] = useState(false);
     const [formSubject, setFormSubject] = useState("");
-    const [formMedium, setFormMedium] = useState("Any");
-    const [formClassType, setFormClassType] = useState("Revision & Theory");
-    const [formMode, setFormMode] = useState("Online & Physical");
+    const [formMedium, setFormMedium] = useState("");
+    const [formClassType, setFormClassType] = useState("");
+    const [formMode, setFormMode] = useState("");
     const [formLocation, setFormLocation] = useState("");
     const [formMessage, setFormMessage] = useState("");
     const [formStudentName, setFormStudentName] = useState("");
@@ -113,6 +114,10 @@ export default function ExploreClient() {
             setCreateError("Tutors can respond to student requests, not post them.");
             return;
         }
+        if (!formSyllabus || !formGradeOrAge.trim() || !formMedium || !formClassType || !formMode) {
+            setCreateError("Please select Syllabus, Grade/Level, Medium, Class Type, and Class Mode.");
+            return;
+        }
         if (!formSubject.trim() || !formMessage.trim()) {
             setCreateError("Subject and detailed message are required.");
             return;
@@ -140,10 +145,15 @@ export default function ExploreClient() {
             if (res.ok) {
                 const data = await res.json();
                 setShowCreateModal(false);
+                setFormSyllabus("");
+                setFormGradeOrAge("");
+                setIsCustomGrade(false);
                 setFormSubject("");
+                setFormMedium("");
+                setFormClassType("");
+                setFormMode("");
                 setFormMessage("");
                 setFormLocation("");
-                setFormMedium("Any");
                 const count = data?.notifiedTutorsCount || 0;
                 setPostSuccessMsg(
                     count > 0
@@ -547,13 +557,16 @@ export default function ExploreClient() {
                                         <label className="font-extrabold text-gray-400 uppercase tracking-wider block">Syllabus *</label>
                                         <select
                                             value={formSyllabus}
+                                            required
                                             onChange={(e) => {
                                                 const next = e.target.value;
                                                 setFormSyllabus(next);
-                                                setFormGradeOrAge((SYLLABUS_GRADES_MAP[next] || [])[0] || "");
+                                                setFormGradeOrAge("");
+                                                setIsCustomGrade(false);
                                             }}
                                             className="w-full border border-gray-200 bg-white rounded-xl px-3 py-2 text-dark font-semibold outline-none focus:border-[#0d8a6e]"
                                         >
+                                            <option value="">Select syllabus...</option>
                                             {CANONICAL_SYLLABUSES.map((s) => (
                                                 <option key={s} value={s}>{s}</option>
                                             ))}
@@ -562,22 +575,27 @@ export default function ExploreClient() {
                                     <div className="space-y-1">
                                         <label className="font-extrabold text-gray-400 uppercase tracking-wider block">Grade / Level *</label>
                                         <select
-                                            value={(SYLLABUS_GRADES_MAP[formSyllabus] || []).includes(formGradeOrAge) ? formGradeOrAge : "__custom__"}
+                                            value={isCustomGrade ? "__custom__" : formGradeOrAge}
+                                            disabled={!formSyllabus}
+                                            required={!isCustomGrade}
                                             onChange={(e) => {
                                                 if (e.target.value === "__custom__") {
+                                                    setIsCustomGrade(true);
                                                     setFormGradeOrAge("");
                                                 } else {
+                                                    setIsCustomGrade(false);
                                                     setFormGradeOrAge(e.target.value);
                                                 }
                                             }}
-                                            className="w-full border border-gray-200 bg-white rounded-xl px-3 py-2 text-dark font-semibold outline-none focus:border-[#0d8a6e]"
+                                            className="w-full border border-gray-200 bg-white rounded-xl px-3 py-2 text-dark font-semibold outline-none focus:border-[#0d8a6e] disabled:bg-gray-100 disabled:text-gray-400"
                                         >
+                                            <option value="">{formSyllabus ? "Select grade / level..." : "Select syllabus first"}</option>
                                             {(SYLLABUS_GRADES_MAP[formSyllabus] || []).map((g) => (
                                                 <option key={g} value={g}>{g}</option>
                                             ))}
-                                            <option value="__custom__">Other / Specific Grade...</option>
+                                            {formSyllabus && <option value="__custom__">Other / Specific Grade...</option>}
                                         </select>
-                                        {!(SYLLABUS_GRADES_MAP[formSyllabus] || []).includes(formGradeOrAge) && (
+                                        {isCustomGrade && (
                                             <input
                                                 type="text"
                                                 value={formGradeOrAge}
@@ -604,25 +622,29 @@ export default function ExploreClient() {
                                         />
                                     </div>
                                     <div className="space-y-1">
-                                        <label className="font-extrabold text-gray-400 uppercase tracking-wider block">Medium</label>
+                                        <label className="font-extrabold text-gray-400 uppercase tracking-wider block">Medium *</label>
                                         <select
                                             value={formMedium}
+                                            required
                                             onChange={(e) => setFormMedium(e.target.value)}
                                             className="w-full border border-gray-200 bg-white rounded-xl px-3 py-2 text-dark font-semibold outline-none focus:border-[#0d8a6e]"
                                         >
-                                            <option value="Any">Any Medium</option>
+                                            <option value="">Select medium...</option>
                                             <option value="English">English Medium</option>
                                             <option value="Sinhala">Sinhala Medium</option>
                                             <option value="Tamil">Tamil Medium</option>
+                                            <option value="Any">Any Medium</option>
                                         </select>
                                     </div>
                                     <div className="space-y-1">
-                                        <label className="font-extrabold text-gray-400 uppercase tracking-wider block">Class Focus / Type</label>
+                                        <label className="font-extrabold text-gray-400 uppercase tracking-wider block">Class Focus / Type *</label>
                                         <select
                                             value={formClassType}
+                                            required
                                             onChange={(e) => setFormClassType(e.target.value)}
                                             className="w-full border border-gray-200 bg-white rounded-xl px-3 py-2 text-dark font-semibold outline-none focus:border-[#0d8a6e]"
                                         >
+                                            <option value="">Select class focus...</option>
                                             <option value="Revision & Theory">Revision &amp; Theory</option>
                                             <option value="Paper Class Only">Paper Class Only</option>
                                             <option value="Theory Only">Theory Only</option>
@@ -636,12 +658,14 @@ export default function ExploreClient() {
                                 {/* Mode & Location */}
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                     <div className="space-y-1">
-                                        <label className="font-extrabold text-gray-400 uppercase tracking-wider block">Preferred Class Mode</label>
+                                        <label className="font-extrabold text-gray-400 uppercase tracking-wider block">Preferred Class Mode *</label>
                                         <select
                                             value={formMode}
+                                            required
                                             onChange={(e) => setFormMode(e.target.value)}
                                             className="w-full border border-gray-200 bg-white rounded-xl px-3 py-2 text-dark font-semibold outline-none focus:border-[#0d8a6e]"
                                         >
+                                            <option value="">Select class mode...</option>
                                             <option value="Online & Physical">Online &amp; Physical</option>
                                             <option value="Online Classes Only">Online Classes Only</option>
                                             <option value="Physical Classes Only">Physical Classes Only</option>

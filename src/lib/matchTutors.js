@@ -66,7 +66,15 @@ const SUBJECT_ALIAS_GROUPS = [
 ];
 
 function expandSubjectTerms(rawSubject) {
-  const cleaned = (rawSubject || "").toLowerCase().trim();
+  let cleaned = (rawSubject || "").toLowerCase().trim();
+  if (!cleaned) return [];
+
+  // Strip explicit "<lang> medium" phrases first so "English Medium Mathematics" never matches English teachers
+  cleaned = cleaned
+    .replace(/\b(english|sinhala|tamil)\s+medium\b/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
   if (!cleaned) return [];
 
   const tokens = cleaned
@@ -78,10 +86,10 @@ function expandSubjectTerms(rawSubject) {
   const baseTerms = tokens.length > 0 ? tokens : cleaned.split(/[^a-z0-9+]+/).filter((t) => t.length >= 2);
   const expanded = new Set(baseTerms);
 
-  // Also check full phrase + each token against alias groups
+  // Match aliases against cleaned phrase or exact base terms
   for (const group of SUBJECT_ALIAS_GROUPS) {
     const hits =
-      group.some((alias) => cleaned.includes(alias)) ||
+      group.some((alias) => alias.includes(" ") && cleaned.includes(alias)) ||
       baseTerms.some((t) => group.includes(t));
     if (hits) {
       group.forEach((alias) => expanded.add(alias));
@@ -164,6 +172,13 @@ export function findMatchingTutors(request, candidates = [], maxResults = 15) {
     );
     if (!primaryMatch && !specMatch) continue;
 
+    // Step 3: Medium hard gate when a specific medium (English / Sinhala / Tamil) is requested
+    const langMatch =
+      !targetMedium ||
+      (Array.isArray(tutor.languages) &&
+        tutor.languages.some((l) => l.toLowerCase().includes(targetMedium)));
+    if (targetMedium && !langMatch) continue;
+
     let score = 0;
 
     // +10 Primary subject bonus
@@ -189,13 +204,8 @@ export function findMatchingTutors(request, candidates = [], maxResults = 15) {
       if (locationMatched) score += 30;
     }
 
-    // +20 Medium / Language match
-    if (targetMedium && Array.isArray(tutor.languages)) {
-      const langMatch = tutor.languages.some((l) =>
-        l.toLowerCase().includes(targetMedium)
-      );
-      if (langMatch) score += 20;
-    }
+    // +20 Medium bonus when confirmed
+    if (targetMedium && langMatch) score += 20;
 
     scored.push({ tutor, score, locationMatched });
   }
