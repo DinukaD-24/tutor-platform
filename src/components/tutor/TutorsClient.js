@@ -1,7 +1,7 @@
 "use client";
 import { useState, useCallback, useEffect, useTransition, useRef } from "react";
 import TutorCard from "@/components/tutor/TutorCard";
-import { CANONICAL_SYLLABUSES, TUTOR_FILTER_GRADES } from "@/constants/curriculum";
+import { CANONICAL_SYLLABUSES, SYLLABUS_GRADES_MAP, getGradesForSyllabuses } from "@/constants/curriculum";
 import {
   Search,
   SlidersHorizontal,
@@ -105,12 +105,20 @@ export default function TutorsClient({ initialTutors, initialTotal, pageSize }) 
   };
 
   const toggle = (key, value) =>
-    setFilters((prev) => ({
-      ...prev,
-      [key]: prev[key].includes(value)
+    setFilters((prev) => {
+      const nextList = prev[key].includes(value)
         ? prev[key].filter((v) => v !== value)
-        : [...prev[key], value],
-    }));
+        : [...prev[key], value];
+      if (key === "syllabuses") {
+        const allowed = new Set(getGradesForSyllabuses(nextList));
+        return {
+          ...prev,
+          syllabuses: nextList,
+          grades: prev.grades.filter((g) => allowed.has(g)),
+        };
+      }
+      return { ...prev, [key]: nextList };
+    });
 
   const hasActiveFilters =
     filters.search ||
@@ -225,22 +233,41 @@ export default function TutorsClient({ initialTutors, initialTotal, pageSize }) 
                 </div>
               </div>
 
-              {/* Grade / Level */}
+              {/* Grade / Level — cascades from selected syllabuses */}
               <div className="space-y-3">
                 <h3 className="text-xs font-bold text-dark uppercase tracking-wider">Grade / Level</h3>
-                <div className="space-y-2.5 max-h-48 overflow-y-auto pr-1">
-                  {TUTOR_FILTER_GRADES.map((g) => (
-                    <label key={g} className="flex items-center gap-2 text-xs text-gray-500 cursor-pointer hover:text-dark">
-                      <input
-                        type="checkbox"
-                        checked={filters.grades.includes(g)}
-                        onChange={() => toggle("grades", g)}
-                        className="w-3.5 h-3.5 rounded text-primary focus:ring-primary border-gray-200"
-                      />
-                      <span>{g}</span>
-                    </label>
-                  ))}
-                </div>
+                {filters.syllabuses.length === 0 ? (
+                  <p className="text-[11px] text-gray-400 leading-relaxed">
+                    Select a syllabus above to filter by grade or level.
+                  </p>
+                ) : (
+                  <div className="space-y-3 max-h-56 overflow-y-auto pr-1">
+                    {filters.syllabuses.map((syl) => {
+                      const options = SYLLABUS_GRADES_MAP[syl] || [];
+                      if (options.length === 0) return null;
+                      return (
+                        <div key={syl} className="space-y-2">
+                          {filters.syllabuses.length > 1 && (
+                            <span className="text-[10px] font-extrabold text-primary uppercase tracking-wider block">
+                              {syl}
+                            </span>
+                          )}
+                          {options.map((g) => (
+                            <label key={g} className="flex items-center gap-2 text-xs text-gray-500 cursor-pointer hover:text-dark">
+                              <input
+                                type="checkbox"
+                                checked={filters.grades.includes(g)}
+                                onChange={() => toggle("grades", g)}
+                                className="w-3.5 h-3.5 rounded text-primary focus:ring-primary border-gray-200"
+                              />
+                              <span>{g}</span>
+                            </label>
+                          ))}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
               {/* Medium */}

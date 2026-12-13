@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 import PlatformReviewCard from "@/components/dashboard/PlatformReviewCard";
-import { CANONICAL_SYLLABUSES, CANONICAL_GRADES } from "@/constants/curriculum";
+import { CANONICAL_SYLLABUSES, SYLLABUS_GRADES_MAP, getGradesForSyllabuses } from "@/constants/curriculum";
 import {
     LayoutDashboard, BookOpen, Upload, FileText,
     BarChart2, Users, Star, Clock, TrendingUp,
@@ -692,6 +692,8 @@ export default function DashboardClient({ tutor: initialTutor }) {
                                                                     ? profileForm.syllabuses.filter((item) => item !== syl)
                                                                     : [...profileForm.syllabuses, syl];
                                                                 setProfileForm({ ...profileForm, syllabuses: next });
+                                                                const allowed = new Set(getGradesForSyllabuses(next));
+                                                                setGradesList((prev) => prev.filter((g) => allowed.has(g)));
                                                             }}
                                                             className="w-3.5 h-3.5 rounded text-primary focus:ring-primary border-gray-300"
                                                         />
@@ -703,39 +705,58 @@ export default function DashboardClient({ tutor: initialTutor }) {
                                         <p className="text-[10px] text-gray-400">Select all syllabuses you teach.</p>
                                     </div>
 
-                                    {/* Target Grades & Levels */}
+                                    {/* Target Grades & Levels — cascades from selected syllabuses */}
                                     <div className="space-y-3">
                                         <label className="text-[10px] font-bold text-dark uppercase tracking-wider block">Target Grades &amp; Levels</label>
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                                            {CANONICAL_GRADES.map((grd) => {
-                                                const active = gradesList.includes(grd);
-                                                return (
-                                                    <label
-                                                        key={grd}
-                                                        className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-bold cursor-pointer transition-all ${
-                                                            active
-                                                                ? "bg-emerald-50 border-emerald-400 text-emerald-800"
-                                                                : "bg-gray-50/50 border-gray-100 text-gray-600 hover:border-gray-300"
-                                                        }`}
-                                                    >
-                                                        <input
-                                                            type="checkbox"
-                                                            checked={active}
-                                                            onChange={() => {
-                                                                setGradesList(
-                                                                    active
-                                                                        ? gradesList.filter((item) => item !== grd)
-                                                                        : [...gradesList, grd]
-                                                                );
-                                                            }}
-                                                            className="w-3.5 h-3.5 rounded text-emerald-600 focus:ring-emerald-500 border-gray-300"
-                                                        />
-                                                        <span className="truncate">{grd}</span>
-                                                    </label>
-                                                );
-                                            })}
-                                        </div>
-                                        <p className="text-[10px] text-gray-400">Select all grade levels or skill tracks you teach.</p>
+                                        {profileForm.syllabuses.length === 0 ? (
+                                            <p className="text-xs text-gray-400 bg-gray-50 border border-dashed border-gray-200 rounded-xl px-4 py-3">
+                                                Select at least one syllabus above to choose target grades &amp; levels.
+                                            </p>
+                                        ) : (
+                                            <div className="space-y-3">
+                                                {profileForm.syllabuses.map((syl) => {
+                                                    const options = SYLLABUS_GRADES_MAP[syl] || [];
+                                                    if (options.length === 0) return null;
+                                                    return (
+                                                        <div key={syl} className="bg-gray-50/70 border border-gray-100 rounded-2xl p-3 space-y-2">
+                                                            <span className="text-[10px] font-extrabold text-primary uppercase tracking-wider block">
+                                                                {syl}
+                                                            </span>
+                                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                                                {options.map((grd) => {
+                                                                    const active = gradesList.includes(grd);
+                                                                    return (
+                                                                        <label
+                                                                            key={grd}
+                                                                            className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-bold cursor-pointer transition-all ${
+                                                                                active
+                                                                                    ? "bg-emerald-50 border-emerald-400 text-emerald-800"
+                                                                                    : "bg-white border-gray-100 text-gray-600 hover:border-gray-300"
+                                                                            }`}
+                                                                        >
+                                                                            <input
+                                                                                type="checkbox"
+                                                                                checked={active}
+                                                                                onChange={() => {
+                                                                                    setGradesList(
+                                                                                        active
+                                                                                            ? gradesList.filter((item) => item !== grd)
+                                                                                            : [...gradesList, grd]
+                                                                                    );
+                                                                                }}
+                                                                                className="w-3.5 h-3.5 rounded text-emerald-600 focus:ring-emerald-500 border-gray-300"
+                                                                            />
+                                                                            <span className="truncate">{grd}</span>
+                                                                        </label>
+                                                                    );
+                                                                })}
+                                                            </div>
+                                                        </div>
+                                                    );
+                                                })}
+                                            </div>
+                                        )}
+                                        <p className="text-[10px] text-gray-400">Grades &amp; levels update automatically based on your selected syllabuses.</p>
                                     </div>
 
                                     {/* Teaching Specializations Tag Manager */}

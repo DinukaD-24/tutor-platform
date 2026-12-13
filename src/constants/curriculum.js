@@ -27,52 +27,29 @@ export const SYLLABUS_GRADES_MAP = {
     "Edexcel International A-Level (IAL)",
   ],
   Other: [
-    "English Language & Fluency",
-    "National Languages",
-    "Foreign Languages",
-    "IT, Software & Engineering",
-    "Arts, Music & Creative",
+    "Languages",
+    "IT & Tech",
+    "Arts & Music",
     "University & Other",
   ],
 };
 
-// Flat list of canonical grades used in forms and filters
-export const CANONICAL_GRADES = [
-  "Primary (Grade 1-5)",
-  "Junior Secondary (Grade 6-9)",
-  "Local O/L (Grade 10-11)",
-  "Local A/L (Grade 12-13)",
-  "Cambridge Primary & Lower Secondary",
-  "Cambridge IGCSE",
-  "Cambridge AS & A-Level",
-  "Edexcel Primary & Lower Secondary",
-  "Edexcel IGCSE (O/L)",
-  "Edexcel International A-Level (IAL)",
-  "English Language & Fluency",
-  "National Languages",
-  "Foreign Languages",
-  "IT, Software & Engineering",
-  "Arts, Music & Creative",
-  "University & Other",
-];
+// Flat list of canonical grades
+export const CANONICAL_GRADES = Object.values(SYLLABUS_GRADES_MAP).flat();
 
-// Compact filter groups for the Tutors sidebar
-export const TUTOR_FILTER_GRADES = [
-  "Primary (Grade 1-5)",
-  "Junior Secondary (Grade 6-9)",
-  "Local O/L (Grade 10-11)",
-  "Local A/L (Grade 12-13)",
-  "Cambridge IGCSE",
-  "Cambridge AS & A-Level",
-  "Edexcel IGCSE (O/L)",
-  "Edexcel International A-Level (IAL)",
-  "English Language & Fluency",
-  "National Languages",
-  "Foreign Languages",
-  "IT, Software & Engineering",
-  "Arts, Music & Creative",
-  "University & Other",
-];
+/**
+ * Returns the list of valid grades for a set of selected syllabuses.
+ */
+export function getGradesForSyllabuses(selectedSyllabuses = []) {
+  const result = [];
+  for (const s of selectedSyllabuses) {
+    const list = SYLLABUS_GRADES_MAP[s] || [];
+    for (const g of list) {
+      if (!result.includes(g)) result.push(g);
+    }
+  }
+  return result;
+}
 
 /**
  * Maps any raw syllabus + grade strings (legacy or freeform) into canonical
@@ -105,21 +82,28 @@ export function normalizeTutorCurriculum(rawSyllabuses = [], rawGrades = []) {
       syllabuses.add("Cambridge (CAIE)");
     } else if (lower.includes("edexcel") || lower.includes("pearson")) {
       syllabuses.add("Edexcel / Pearson");
-    } else if (lower.includes("english") || lower.includes("elocution") || lower.includes("speech") || lower.includes("gramm")) {
+    } else if (
+      lower.includes("english") ||
+      lower.includes("elocution") ||
+      lower.includes("speech") ||
+      lower.includes("gramm") ||
+      lower.includes("national language") ||
+      lower === "sinhala" ||
+      lower.includes("foreign language") ||
+      lower.includes("jlpt") ||
+      lower.includes("japanese") ||
+      lower === "nat" ||
+      lower === "jft" ||
+      lower === "languages"
+    ) {
       syllabuses.add("Other");
-      grades.add("English Language & Fluency");
-    } else if (lower.includes("national language") || lower === "sinhala") {
+      grades.add("Languages");
+    } else if (lower.includes("it, software") || lower === "it" || lower.includes("it & tech") || lower.includes("software") || lower.includes("extra-curricular")) {
       syllabuses.add("Other");
-      grades.add("National Languages");
-    } else if (lower.includes("foreign language") || lower.includes("jlpt") || lower.includes("japanese") || lower === "nat" || lower === "jft") {
-      syllabuses.add("Other");
-      grades.add("Foreign Languages");
-    } else if (lower.includes("it, software") || lower === "it" || lower.includes("software") || lower.includes("extra-curricular")) {
-      syllabuses.add("Other");
-      grades.add("IT, Software & Engineering");
+      grades.add("IT & Tech");
     } else if (lower.includes("arts") || lower.includes("music")) {
       syllabuses.add("Other");
-      grades.add("Arts, Music & Creative");
+      grades.add("Arts & Music");
     } else if (lower.includes("university") || lower.includes("research") || lower === "ib" || lower === "atar" || lower === "wace" || lower.includes("international")) {
       syllabuses.add("Other");
       grades.add("University & Other");
@@ -169,8 +153,18 @@ export function normalizeTutorCurriculum(rawSyllabuses = [], rawGrades = []) {
       if (!syllabuses.has("Cambridge (CAIE)") && !syllabuses.has("Edexcel / Pearson")) {
         grades.add("Cambridge IGCSE");
       }
-    } else if (lower === "n4" || lower === "n5") {
-      grades.add("Foreign Languages");
+    } else if (
+      lower.includes("english language") ||
+      lower.includes("national language") ||
+      lower.includes("foreign language") ||
+      lower === "n4" ||
+      lower === "n5"
+    ) {
+      grades.add("Languages");
+    } else if (lower.includes("it, software") || lower.includes("it & tech")) {
+      grades.add("IT & Tech");
+    } else if (lower.includes("arts") || lower.includes("music")) {
+      grades.add("Arts & Music");
     } else if (lower.includes("university") || lower.includes("other") || lower.includes("all ages")) {
       grades.add("University & Other");
     } else {

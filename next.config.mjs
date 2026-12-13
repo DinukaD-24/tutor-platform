@@ -12,11 +12,11 @@ const nextConfig = {
       { source: "/syllabus/local-junior/:path*", destination: "/syllabus/local/junior-secondary-grade-6-9", permanent: true },
       { source: "/syllabus/local-primary", destination: "/syllabus/local/primary-grade-1-5", permanent: true },
       { source: "/syllabus/local-primary/:path*", destination: "/syllabus/local/primary-grade-1-5", permanent: true },
-      { source: "/syllabus/english-mastery", destination: "/syllabus/other/english-language-fluency", permanent: true },
-      { source: "/syllabus/national-languages", destination: "/syllabus/other/national-languages", permanent: true },
-      { source: "/syllabus/foreign-languages", destination: "/syllabus/other/foreign-languages", permanent: true },
-      { source: "/syllabus/it-software", destination: "/syllabus/other/it-software-engineering", permanent: true },
-      { source: "/syllabus/arts-music", destination: "/syllabus/other/arts-music-creative", permanent: true },
+      { source: "/syllabus/english-mastery", destination: "/syllabus/other/languages", permanent: true },
+      { source: "/syllabus/national-languages", destination: "/syllabus/other/languages", permanent: true },
+      { source: "/syllabus/foreign-languages", destination: "/syllabus/other/languages", permanent: true },
+      { source: "/syllabus/it-software", destination: "/syllabus/other/it-tech", permanent: true },
+      { source: "/syllabus/arts-music", destination: "/syllabus/other/arts-music", permanent: true },
     ];
   },
 };
