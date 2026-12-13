@@ -41,6 +41,7 @@ export const tuitionRequestSchema = z.object({
   syllabus: z.string().min(2, "Syllabus selection is required"),
   gradeOrAge: z.string().min(1, "Grade or age target is required"),
   subject: z.string().min(2, "Subject is required"),
+  medium: z.string().optional().default("Any"),
   classType: z.string().optional().default("Revision & Theory"),
   mode: z.string().optional().default("Online & Physical"),
   location: z.string().optional().nullable(),
