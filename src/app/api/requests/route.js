@@ -4,6 +4,7 @@ import { getCurrentUserWithRole } from "@/lib/auth";
 import { tuitionRequestSchema } from "@/lib/validations";
 import { resend } from "@/lib/resend";
 import { findMatchingTutors } from "@/lib/matchTutors";
+import { maskContactInfo } from "@/lib/maskContactInfo";
 
 export const dynamic = "force-dynamic";
 
@@ -43,10 +44,10 @@ export async function GET(request) {
             take: 100,
         });
 
-        // Hide student private email from the public GET API
+        // Hide student private name & email from the public GET API, and mask any contact info in message
         const safeRequests = requests.map((r) => ({
             id: r.id,
-            studentName: r.studentName,
+            posterRole: r.posterRole || "Student",
             syllabus: r.syllabus,
             gradeOrAge: r.gradeOrAge,
             subject: r.subject,
@@ -54,7 +55,7 @@ export async function GET(request) {
             classType: r.classType,
             mode: r.mode,
             location: r.location,
-            message: r.message,
+            message: maskContactInfo(r.message, "[Contact hidden — use Contact Student]"),
             createdAt: r.createdAt.toISOString(),
             status: r.status,
         }));
@@ -108,6 +109,7 @@ export async function POST(request) {
 
         const {
             studentName,
+            posterRole,
             studentEmail,
             syllabus,
             gradeOrAge,
@@ -124,6 +126,7 @@ export async function POST(request) {
             data: {
                 studentId: user?.id || null,
                 studentName: studentName.trim(),
+                posterRole: posterRole || "Student",
                 studentEmail: studentEmail.trim(),
                 syllabus: syllabus || "Local",
                 gradeOrAge: gradeOrAge || "Not Specified",
@@ -170,7 +173,7 @@ export async function POST(request) {
             const matchedTutors = findMatchingTutors(newRequest, candidates, 15);
 
             if (matchedTutors.length > 0) {
-                const safeMsg = newRequest.message
+                const safeMsg = maskContactInfo(newRequest.message, "[Contact hidden — respond on TutorHub]")
                     .replace(/&/g, "&amp;")
                     .replace(/</g, "&lt;")
                     .replace(/>/g, "&gt;")
