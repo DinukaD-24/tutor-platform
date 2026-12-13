@@ -29,7 +29,7 @@ export default function ExploreClient() {
     const [contactingReq, setContactingReq] = useState(null);
 
     // Form States for Create Request
-    const [formSyllabus, setFormSyllabus] = useState("Local A/L");
+    const [formSyllabus, setFormSyllabus] = useState("Local");
     const [formGradeOrAge, setFormGradeOrAge] = useState("Grade 12");
     const [formSubject, setFormSubject] = useState("");
     const [formClassType, setFormClassType] = useState("Revision & Theory");
@@ -291,12 +291,11 @@ export default function ExploreClient() {
                                     onChange={(e) => setSelectedSyllabus(e.target.value)}
                                     className="w-full border border-gray-200 bg-white rounded-xl px-3 py-2 text-xs text-dark font-semibold outline-none focus:border-[#0d8a6e]"
                                 >
-                                    <option value="all">All Syllabuses &amp; Categories</option>
-                                    <option value="Local A/L">Local A/L</option>
-                                    <option value="Local O/L">Local O/L</option>
-                                    <option value="Edexcel">Edexcel</option>
-                                    <option value="Cambridge">Cambridge</option>
-                                    <option value="Other">Other / Skill / Sports / Music</option>
+                                    <option value="all">All Syllabuses</option>
+                                    <option value="Local">Local</option>
+                                    <option value="Cambridge (CAIE)">Cambridge (CAIE)</option>
+                                    <option value="Edexcel / Pearson">Edexcel / Pearson</option>
+                                    <option value="Other">Other</option>
                                 </select>
                             </div>
 
@@ -521,11 +520,10 @@ export default function ExploreClient() {
                                             onChange={(e) => setFormSyllabus(e.target.value)}
                                             className="w-full border border-gray-200 bg-white rounded-xl px-3 py-2 text-dark font-semibold outline-none focus:border-[#0d8a6e]"
                                         >
-                                            <option value="Local A/L">Local A/L</option>
-                                            <option value="Local O/L">Local O/L</option>
-                                            <option value="Edexcel">Edexcel</option>
-                                            <option value="Cambridge">Cambridge</option>
-                                            <option value="Other / Extra Curricular">Other / Skill / Sports / Music</option>
+                                            <option value="Local">Local</option>
+                                            <option value="Cambridge (CAIE)">Cambridge (CAIE)</option>
+                                            <option value="Edexcel / Pearson">Edexcel / Pearson</option>
+                                            <option value="Other">Other</option>
                                         </select>
                                     </div>
                                     <div className="space-y-1">

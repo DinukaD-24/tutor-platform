@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 import PlatformReviewCard from "@/components/dashboard/PlatformReviewCard";
+import { CANONICAL_SYLLABUSES, CANONICAL_GRADES } from "@/constants/curriculum";
 import {
     LayoutDashboard, BookOpen, Upload, FileText,
     BarChart2, Users, Star, Clock, TrendingUp,
@@ -671,108 +672,70 @@ export default function DashboardClient({ tutor: initialTutor }) {
 
                                     <div className="space-y-3">
                                         <label className="text-[10px] font-bold text-dark uppercase tracking-wider block">Target Syllabuses</label>
-                                        <div className="flex items-center gap-2">
-                                            <input
-                                                type="text"
-                                                value={syllabusInput}
-                                                onChange={e => setSyllabusInput(e.target.value)}
-                                                onKeyDown={e => {
-                                                    if (e.key === "Enter") {
-                                                        e.preventDefault();
-                                                        const trimmed = syllabusInput.trim();
-                                                        if (trimmed && !profileForm.syllabuses.includes(trimmed)) {
-                                                            setProfileForm({ ...profileForm, syllabuses: [...profileForm.syllabuses, trimmed] });
-                                                            setSyllabusInput("");
-                                                        }
-                                                    }
-                                                }}
-                                                placeholder="Add a syllabus and press Enter"
-                                                className="flex-1 border border-gray-100 bg-gray-50/50 rounded-xl px-3.5 py-2.5 text-xs text-dark focus:bg-white focus:border-primary outline-none"
-                                            />
-                                            <button
-                                                type="button"
-                                                onClick={() => {
-                                                    const trimmed = syllabusInput.trim();
-                                                    if (trimmed && !profileForm.syllabuses.includes(trimmed)) {
-                                                        setProfileForm({ ...profileForm, syllabuses: [...profileForm.syllabuses, trimmed] });
-                                                        setSyllabusInput("");
-                                                    }
-                                                }}
-                                                className="px-4 py-2.5 bg-primary text-white font-bold text-xs rounded-xl hover:bg-primary-dark cursor-pointer shrink-0"
-                                            >
-                                                + Add
-                                            </button>
-                                        </div>
-                                        <div className="flex flex-wrap gap-2">
-                                            {profileForm.syllabuses.map((syl) => (
-                                                <span key={syl} className="inline-flex items-center gap-1.5 px-3 py-1 bg-gray-100 text-gray-700 border border-gray-200 rounded-xl text-xs font-bold">
-                                                    {syl}
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => setProfileForm({
-                                                            ...profileForm,
-                                                            syllabuses: profileForm.syllabuses.filter((item) => item !== syl)
-                                                        })}
-                                                        className="hover:text-red-500 font-bold ml-1 cursor-pointer"
+                                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                                            {CANONICAL_SYLLABUSES.map((syl) => {
+                                                const active = profileForm.syllabuses.includes(syl);
+                                                return (
+                                                    <label
+                                                        key={syl}
+                                                        className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border text-xs font-bold cursor-pointer transition-all ${
+                                                            active
+                                                                ? "bg-primary/10 border-primary text-primary"
+                                                                : "bg-gray-50/50 border-gray-100 text-gray-600 hover:border-gray-300"
+                                                        }`}
                                                     >
-                                                        ×
-                                                    </button>
-                                                </span>
-                                            ))}
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={active}
+                                                            onChange={() => {
+                                                                const next = active
+                                                                    ? profileForm.syllabuses.filter((item) => item !== syl)
+                                                                    : [...profileForm.syllabuses, syl];
+                                                                setProfileForm({ ...profileForm, syllabuses: next });
+                                                            }}
+                                                            className="w-3.5 h-3.5 rounded text-primary focus:ring-primary border-gray-300"
+                                                        />
+                                                        <span className="truncate">{syl}</span>
+                                                    </label>
+                                                );
+                                            })}
                                         </div>
-                                        <p className="text-[10px] text-gray-400">Add one syllabus per tag, e.g. Local A/L, Edexcel, Cambridge.</p>
+                                        <p className="text-[10px] text-gray-400">Select all syllabuses you teach.</p>
                                     </div>
 
-                                    {/* Target Grades & Levels Tag Manager */}
-                                    <div className="space-y-2">
-                                        <label className="text-[10px] font-bold text-dark uppercase tracking-wider block">Target Grades & Levels</label>
-                                        <div className="flex items-center gap-2">
-                                            <input
-                                                type="text"
-                                                value={gradeInput}
-                                                onChange={(e) => setGradeInput(e.target.value)}
-                                                onKeyDown={(e) => {
-                                                    if (e.key === "Enter") {
-                                                        e.preventDefault();
-                                                        const trimmed = gradeInput.trim();
-                                                        if (trimmed && !gradesList.includes(trimmed)) {
-                                                            setGradesList([...gradesList, trimmed]);
-                                                            setGradeInput("");
-                                                        }
-                                                    }
-                                                }}
-                                                placeholder="Add a grade level (e.g. Grade 10-11, A/L) & press Enter"
-                                                className="flex-1 border border-gray-100 bg-gray-50/50 rounded-xl px-3.5 py-2.5 text-xs text-dark focus:bg-white focus:border-emerald-500 outline-none"
-                                            />
-                                            <button
-                                                type="button"
-                                                onClick={() => {
-                                                    const trimmed = gradeInput.trim();
-                                                    if (trimmed && !gradesList.includes(trimmed)) {
-                                                        setGradesList([...gradesList, trimmed]);
-                                                        setGradeInput("");
-                                                    }
-                                                }}
-                                                className="px-4 py-2.5 bg-emerald-600 text-white font-bold text-xs rounded-xl hover:bg-emerald-700 cursor-pointer shrink-0"
-                                            >
-                                                + Add
-                                            </button>
-                                        </div>
-                                        <div className="flex flex-wrap gap-2 pt-1">
-                                            {gradesList.map((grd) => (
-                                                <span key={grd} className="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-xl text-xs font-bold">
-                                                    {grd}
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => setGradesList(gradesList.filter((item) => item !== grd))}
-                                                        className="hover:text-red-500 font-bold ml-1 cursor-pointer"
+                                    {/* Target Grades & Levels */}
+                                    <div className="space-y-3">
+                                        <label className="text-[10px] font-bold text-dark uppercase tracking-wider block">Target Grades &amp; Levels</label>
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                                            {CANONICAL_GRADES.map((grd) => {
+                                                const active = gradesList.includes(grd);
+                                                return (
+                                                    <label
+                                                        key={grd}
+                                                        className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-bold cursor-pointer transition-all ${
+                                                            active
+                                                                ? "bg-emerald-50 border-emerald-400 text-emerald-800"
+                                                                : "bg-gray-50/50 border-gray-100 text-gray-600 hover:border-gray-300"
+                                                        }`}
                                                     >
-                                                        ×
-                                                    </button>
-                                                </span>
-                                            ))}
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={active}
+                                                            onChange={() => {
+                                                                setGradesList(
+                                                                    active
+                                                                        ? gradesList.filter((item) => item !== grd)
+                                                                        : [...gradesList, grd]
+                                                                );
+                                                            }}
+                                                            className="w-3.5 h-3.5 rounded text-emerald-600 focus:ring-emerald-500 border-gray-300"
+                                                        />
+                                                        <span className="truncate">{grd}</span>
+                                                    </label>
+                                                );
+                                            })}
                                         </div>
-                                        <p className="text-[10px] text-gray-400">Add target grades/levels you teach, e.g. Grade 6 - 9, O/L, A/L, University.</p>
+                                        <p className="text-[10px] text-gray-400">Select all grade levels or skill tracks you teach.</p>
                                     </div>
 
                                     {/* Teaching Specializations Tag Manager */}

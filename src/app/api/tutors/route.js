@@ -39,6 +39,7 @@ export async function GET(request) {
     const search = searchParams.get("search") || "";
     const types = searchParams.getAll("type");
     const syllabuses = searchParams.getAll("syllabus");
+    const grades = searchParams.getAll("grade");
     const mediums = searchParams.getAll("medium");
     const formats = searchParams.getAll("format");
     const online = searchParams.get("online") === "true";
@@ -71,6 +72,15 @@ export async function GET(request) {
       andConditions.push({
         OR: syllabuses.map((s) => ({
           syllabuses: { hasSome: [s] },
+        })),
+      });
+    }
+
+    // Grades / Levels (array overlap)
+    if (grades.length > 0) {
+      andConditions.push({
+        OR: grades.map((g) => ({
+          grades: { hasSome: [g] },
         })),
       });
     }

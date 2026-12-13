@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
 import { resend } from "@/lib/resend";
 import { tutorHubEmailTemplate } from "@/lib/emailTemplate";
+import { normalizeTutorCurriculum } from "@/constants/curriculum";
 
 export const dynamic = "force-dynamic";
 
@@ -93,71 +94,18 @@ export async function POST(request) {
         ? application.mediums.split(",").map(m => m.trim()).filter(Boolean)
         : ["English", "Sinhala"];
 
-      // Canonical syllabus name map — normalizes freeform application values to DB names.
-      // Any new variants encountered in future applications should be added here.
-      const SYLLABUS_NORMALIZE_MAP = {
-        // Junior Secondary
-        "junior secondary (grade 6-9)":        "Junior Secondary (Grade 6-9)",
-        "junior secondary(grade 6-9)":         "Junior Secondary (Grade 6-9)",
-        "junior secondary (grade 6 - 9)":      "Junior Secondary (Grade 6-9)",
-        "local secondary 6-10":                "Junior Secondary (Grade 6-9)",
-        "junior secondary":                    "Junior Secondary (Grade 6-9)",
-        "secondary (grade 6-9)":               "Junior Secondary (Grade 6-9)",
-        // Primary
-        "primary & early years(grade 1-5)":    "Primary & Early Years (Grade 1-5)",
-        "primary & early years (grade 1-5)":   "Primary & Early Years (Grade 1-5)",
-        "primary & early years":               "Primary & Early Years (Grade 1-5)",
-        "kindergarden to grade 5":             "Primary & Early Years (Grade 1-5)",
-        "kindergarten to grade 5":             "Primary & Early Years (Grade 1-5)",
-        "primary":                             "Primary & Early Years (Grade 1-5)",
-        // English Language
-        "english language & fluency":          "English Language & Fluency",
-        "english language and fluency":        "English Language & Fluency",
-        "english language":                    "English Language & Fluency",
-        "english mastery":                     "English Language & Fluency",
-        // Cambridge
-        "cambridge":                           "Cambridge (CAIE)",
-        "cambridge caie":                      "Cambridge (CAIE)",
-        // Edexcel
-        "edexcel":                             "Edexcel / Pearson",
-        "pearson":                             "Edexcel / Pearson",
-        "edexcel pearson":                     "Edexcel / Pearson",
-        // IT
-        "it":                                  "IT, Software & Engineering",
-        "it & software":                       "IT, Software & Engineering",
-        "software & engineering":              "IT, Software & Engineering",
-        "it software":                         "IT, Software & Engineering",
-        "it, software and engineering":        "IT, Software & Engineering",
-        "extra-curricular & tech skills":      "IT, Software & Engineering",
-        // Arts
-        "music & creative":                    "Arts, Music & Creative",
-        "arts":                                "Arts, Music & Creative",
-        "arts & music":                        "Arts, Music & Creative",
-        "arts, music":                         "Arts, Music & Creative",
-        "arts and music":                      "Arts, Music & Creative",
-        "music":                               "Arts, Music & Creative",
-        // Local syllabus catch-alls
-        "local syllabus":                      "Local O/L",
-        "local":                               "Local O/L",
-      };
-
-      const normalizeSyllabusValue = (raw) => {
-        const lower = raw.trim().toLowerCase();
-        return SYLLABUS_NORMALIZE_MAP[lower] || raw.trim(); // keep original if no match
-      };
-
-      const parsedSyllabuses = application.syllabuses
-        ? [...new Set(
-            application.syllabuses
-              .split(",")
-              .map(s => normalizeSyllabusValue(s))
-              .filter(Boolean)
-          )]
+      const rawSyllabuses = application.syllabuses
+        ? application.syllabuses.split(",").map(s => s.trim()).filter(Boolean)
         : [];
 
-      const parsedGrades = application.grades
+      const rawGrades = application.grades
         ? application.grades.split(",").map(g => g.trim()).filter(Boolean)
         : [];
+
+      const { syllabuses: parsedSyllabuses, grades: parsedGrades } = normalizeTutorCurriculum(
+        rawSyllabuses,
+        rawGrades
+      );
 
       await prisma.$transaction(async (tx) => {
         // Create tutor record using actual application data
