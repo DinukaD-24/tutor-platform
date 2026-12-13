@@ -1,8 +1,42 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Award, ShieldCheck, Zap, Send, CheckCircle, Users, BookOpen, TrendingUp, MapPin, Globe } from "lucide-react";
 import { CANONICAL_SYLLABUSES, SYLLABUS_GRADES_MAP, getGradesForSyllabuses } from "@/constants/curriculum";
+
+const SUBJECT_ALIASES = {
+    maths: "Mathematics",
+    math: "Mathematics",
+    "combined maths": "Combined Mathematics",
+    bio: "Biology",
+    chem: "Chemistry",
+    phys: "Physics",
+    econ: "Economics",
+    acc: "Accounting",
+    accounts: "Accounting",
+    bs: "Business Studies",
+    ict: "ICT",
+    it: "ICT",
+    eng: "English",
+    geo: "Geography",
+    hist: "History",
+    sci: "Science",
+};
+
+function levenshtein(a, b) {
+    const m = a.length, n = b.length;
+    const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+    for (let i = 0; i <= m; i++) dp[i][0] = i;
+    for (let j = 0; j <= n; j++) dp[0][j] = j;
+    for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+            dp[i][j] = a[i - 1] === b[j - 1]
+                ? dp[i - 1][j - 1]
+                : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);
+        }
+    }
+    return dp[m][n];
+}
 
 const benefits = [
     {
@@ -38,6 +72,7 @@ const presetSyllabuses = CANONICAL_SYLLABUSES;
 export default function BecomeATutorPage() {
     const [submitted, setSubmitted] = useState(false);
     const [liveStats, setLiveStats] = useState({ tutors: "50+", students: "1,000+", avgRating: "4.9" });
+    const [curriculum, setCurriculum] = useState([]);
 
     useEffect(() => {
         fetch("/api/stats")
@@ -50,6 +85,13 @@ export default function BecomeATutorPage() {
                         avgRating: data.formatted.avgRating,
                     });
                 }
+            })
+            .catch(err => console.error(err));
+
+        fetch("/api/lessons")
+            .then(res => res.json())
+            .then(data => {
+                if (Array.isArray(data)) setCurriculum(data);
             })
             .catch(err => console.error(err));
     }, []);
@@ -65,14 +107,14 @@ export default function BecomeATutorPage() {
         tutorType: "Private Tutor",
         experience: "", bio: "", location: "",
         teachingStyle: "", image: "",
-        onlineAvailable: true, physicalAvailable: false,
+        onlineAvailable: false, physicalAvailable: false,
     });
 
     const [subjectsList, setSubjectsList] = useState([]);
     const [subjectInput, setSubjectInput] = useState("");
+    const [subjectSuggestion, setSubjectSuggestion] = useState(null); // { typed, matches: string[] }
 
     const [syllabusesList, setSyllabusesList] = useState([]);
-    const [syllabusInput, setSyllabusInput] = useState("");
 
     const [gradesList, setGradesList] = useState([]);
     const [gradeInput, setGradeInput] = useState("");
@@ -80,18 +122,91 @@ export default function BecomeATutorPage() {
     const [mediumsList, setMediumsList] = useState([]);
     const [mediumInput, setMediumInput] = useState("");
 
+    // All canonical DB subjects (deduplicated) for "Did you mean?" matching
+    const allDbSubjects = useMemo(() => {
+        const map = new Map();
+        for (const syl of curriculum) {
+            for (const grd of syl.grades || []) {
+                for (const sub of grd.subjects || []) {
+                    const key = sub.name.trim().toLowerCase();
+                    if (!map.has(key)) map.set(key, sub.name.trim());
+                }
+            }
+        }
+        return Array.from(map.values()).sort((a, b) => a.localeCompare(b));
+    }, [curriculum]);
+
+    // Subjects available under the currently selected syllabuses & grades
+    const availableSubjects = useMemo(() => {
+        if (syllabusesList.length === 0 || gradesList.length === 0) return [];
+        const map = new Map();
+        for (const syl of curriculum) {
+            if (!syllabusesList.includes(syl.name)) continue;
+            for (const grd of syl.grades || []) {
+                if (!gradesList.includes(grd.name)) continue;
+                for (const sub of grd.subjects || []) {
+                    const key = sub.name.trim().toLowerCase();
+                    if (!map.has(key)) map.set(key, sub.name.trim());
+                }
+            }
+        }
+        return Array.from(map.values()).sort((a, b) => a.localeCompare(b));
+    }, [curriculum, syllabusesList, gradesList]);
+
     const handleChange = (e) => {
         const value = e.target.type === "checkbox" ? e.target.checked : e.target.value;
         setForm((prev) => ({ ...prev, [e.target.name]: value }));
     };
 
-    // Subject handlers
-    const handleAddSubject = () => {
-        const trimmed = subjectInput.trim();
-        if (trimmed && !subjectsList.includes(trimmed)) {
-            setSubjectsList([...subjectsList, trimmed]);
-            setSubjectInput("");
+    const addSubjectDirect = (name) => {
+        const trimmed = (name || "").trim();
+        if (trimmed && !subjectsList.some((s) => s.toLowerCase() === trimmed.toLowerCase())) {
+            setSubjectsList((prev) => [...prev, trimmed]);
         }
+        setSubjectInput("");
+        setSubjectSuggestion(null);
+    };
+
+    // Subject handler with duplicate / "Did you mean?" check against existing DB subjects
+    const handleAddSubject = (presetVal) => {
+        if (presetVal) {
+            addSubjectDirect(presetVal);
+            return;
+        }
+        const trimmed = subjectInput.trim();
+        if (!trimmed) return;
+        const lower = trimmed.toLowerCase();
+
+        // 1. Already selected by applicant
+        if (subjectsList.some((s) => s.toLowerCase() === lower)) {
+            setSubjectInput("");
+            setSubjectSuggestion(null);
+            return;
+        }
+
+        // 2. Exact match in DB (case-insensitive) -> use canonical spelling silently
+        const exactDb = allDbSubjects.find((s) => s.toLowerCase() === lower);
+        if (exactDb) {
+            addSubjectDirect(exactDb);
+            return;
+        }
+
+        // 3. Check alias or similar existing DB subjects
+        const aliasTarget = SUBJECT_ALIASES[lower];
+        const similar = allDbSubjects.filter((dbSub) => {
+            const dbLower = dbSub.toLowerCase();
+            if (aliasTarget && dbLower.includes(aliasTarget.toLowerCase())) return true;
+            if (lower.length >= 3 && (dbLower.includes(lower) || lower.includes(dbLower))) return true;
+            if (lower.length >= 4 && levenshtein(lower, dbLower) <= 2) return true;
+            return false;
+        }).slice(0, 3);
+
+        if (similar.length > 0) {
+            setSubjectSuggestion({ typed: trimmed, matches: similar });
+            return;
+        }
+
+        addSubjectDirect(trimmed);
     };
 
     const handleRemoveSubject = (subToRemove) => {
@@ -100,10 +215,9 @@ export default function BecomeATutorPage() {
 
     // Syllabus handlers
     const handleAddSyllabus = (val) => {
-        const trimmed = (val || syllabusInput).trim();
+        const trimmed = (val || "").trim();
         if (trimmed && !syllabusesList.includes(trimmed)) {
             setSyllabusesList([...syllabusesList, trimmed]);
-            setSyllabusInput("");
         }
     };
 
@@ -147,18 +261,23 @@ export default function BecomeATutorPage() {
         e.preventDefault();
         setError("");
 
-        if (subjectsList.length === 0) {
-            setError("Please add at least one subject you teach.");
-            return;
-        }
-
-        if (syllabusesList.length === 0) {
-            setError("Please add at least one target syllabus.");
+        if (!form.onlineAvailable && !form.physicalAvailable) {
+            setError("Please select at least one class format (Online or Physical).");
             return;
         }
 
         if (mediumsList.length === 0) {
             setError("Please add at least one medium of instruction.");
+            return;
+        }
+
+        if (syllabusesList.length === 0) {
+            setError("Please select at least one target syllabus.");
+            return;
+        }
+
+        if (subjectsList.length === 0) {
+            setError("Please add at least one subject you teach.");
             return;
         }
 
@@ -326,13 +445,13 @@ export default function BecomeATutorPage() {
                                         </select>
                                     </div>
 
-                                    {/* Location & Class Format (Optional at application time) */}
+                                    {/* Location & Class Format */}
                                     <div className="p-4 bg-gray-50/50 rounded-2xl border border-gray-100 space-y-3">
                                         <div className="flex items-center gap-1.5 text-xs font-bold text-gray-600 uppercase tracking-wider">
-                                            <MapPin size={14} className="text-primary" /> Location & Class Format (Optional)
+                                            <MapPin size={14} className="text-primary" /> Location &amp; Class Format *
                                         </div>
                                         <div>
-                                            <label className="block text-[10px] font-bold text-dark uppercase tracking-wider mb-1">Town / Location</label>
+                                            <label className="block text-[10px] font-bold text-dark uppercase tracking-wider mb-1">Town / Location (Optional)</label>
                                             <input
                                                 type="text"
                                                 name="location"
@@ -342,85 +461,107 @@ export default function BecomeATutorPage() {
                                                 className="w-full border border-gray-100 bg-white rounded-xl px-3 py-2 text-xs text-dark outline-none focus:border-primary"
                                             />
                                         </div>
-                                        <div className="flex flex-wrap gap-4 pt-1">
-                                            <label className="flex items-center gap-2 text-xs font-semibold text-dark cursor-pointer">
-                                                <input
-                                                    type="checkbox"
-                                                    name="onlineAvailable"
-                                                    checked={form.onlineAvailable}
-                                                    onChange={handleChange}
-                                                    className="w-4 h-4 rounded text-primary border-gray-200"
-                                                />
-                                                Available for Online Classes
-                                            </label>
-                                            <label className="flex items-center gap-2 text-xs font-semibold text-dark cursor-pointer">
-                                                <input
-                                                    type="checkbox"
-                                                    name="physicalAvailable"
-                                                    checked={form.physicalAvailable}
-                                                    onChange={handleChange}
-                                                    className="w-4 h-4 rounded text-primary border-gray-200"
-                                                />
-                                                Available for Physical Classes
-                                            </label>
+                                        <div className="space-y-1.5 pt-1">
+                                            <span className="block text-[10px] font-bold text-dark uppercase tracking-wider">Class Format (Select at least one) *</span>
+                                            <div className="flex flex-wrap gap-4">
+                                                <label className="flex items-center gap-2 text-xs font-semibold text-dark cursor-pointer">
+                                                    <input
+                                                        type="checkbox"
+                                                        name="onlineAvailable"
+                                                        checked={form.onlineAvailable}
+                                                        onChange={handleChange}
+                                                        className="w-4 h-4 rounded text-primary border-gray-200"
+                                                    />
+                                                    Available for Online Classes
+                                                </label>
+                                                <label className="flex items-center gap-2 text-xs font-semibold text-dark cursor-pointer">
+                                                    <input
+                                                        type="checkbox"
+                                                        name="physicalAvailable"
+                                                        checked={form.physicalAvailable}
+                                                        onChange={handleChange}
+                                                        className="w-4 h-4 rounded text-primary border-gray-200"
+                                                    />
+                                                    Available for Physical Classes
+                                                </label>
+                                            </div>
                                         </div>
                                     </div>
 
-                                    {/* Subjects Tag Input */}
+                                    {/* 1. Mediums of Instruction */}
                                     <div className="space-y-2">
-                                        <label className="block text-[10px] font-bold text-dark uppercase tracking-wider">Subjects You Teach *</label>
+                                        <label className="block text-[10px] font-bold text-dark uppercase tracking-wider">Mediums of Instruction *</label>
+                                        <div className="flex flex-wrap gap-2 mb-2">
+                                            {["English", "Sinhala", "Tamil"].map((preset) => {
+                                                const isSelected = mediumsList.includes(preset);
+                                                return (
+                                                    <button
+                                                        key={preset}
+                                                        type="button"
+                                                        onClick={() => isSelected ? handleRemoveMedium(preset) : handleAddMedium(preset)}
+                                                        className={`px-3 py-1.5 text-xs font-bold rounded-xl transition-colors cursor-pointer border ${
+                                                            isSelected
+                                                                ? "bg-primary text-white border-primary shadow-xs"
+                                                                : "bg-gray-100 text-gray-600 hover:bg-primary/10 hover:text-primary border-transparent"
+                                                        }`}
+                                                    >
+                                                        {isSelected ? "✓ " : "+ "}{preset}
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
                                         <div className="flex items-center gap-2">
                                             <input
                                                 type="text"
-                                                value={subjectInput}
-                                                onChange={(e) => setSubjectInput(e.target.value)}
+                                                value={mediumInput}
+                                                onChange={(e) => setMediumInput(e.target.value)}
                                                 onKeyDown={(e) => {
                                                     if (e.key === "Enter") {
                                                         e.preventDefault();
-                                                        handleAddSubject();
+                                                        handleAddMedium();
                                                     }
                                                 }}
-                                                placeholder="Type subject & press Enter or Add..."
+                                                placeholder="Optional: add another language/medium..."
                                                 className="flex-1 border border-gray-100 bg-gray-50/50 rounded-xl px-3.5 py-2.5 text-sm text-dark placeholder-gray-400 focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all"
                                             />
                                             <button
                                                 type="button"
-                                                onClick={() => handleAddSubject()}
+                                                onClick={() => handleAddMedium()}
                                                 className="px-4 py-2.5 bg-primary text-white font-bold text-xs rounded-xl hover:bg-primary-dark transition-all cursor-pointer shrink-0"
                                             >
                                                 + Add
                                             </button>
                                         </div>
-                                        <div className="flex flex-wrap gap-2 pt-1">
-                                            {subjectsList.map((sub) => (
-                                                <span key={sub} className="inline-flex items-center gap-1.5 px-3 py-1 bg-primary/10 text-primary border border-primary/20 rounded-xl text-xs font-bold">
-                                                    {sub}
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => handleRemoveSubject(sub)}
-                                                        className="hover:text-red-500 font-bold ml-1 cursor-pointer"
-                                                    >
-                                                        ×
-                                                    </button>
-                                                </span>
-                                            ))}
-                                        </div>
+                                        {mediumsList.length > 0 && (
+                                            <div className="flex flex-wrap gap-2 pt-1">
+                                                {mediumsList.map((med) => (
+                                                    <span key={med} className="inline-flex items-center gap-1.5 px-3 py-1 bg-primary/10 text-primary border border-primary/20 rounded-xl text-xs font-bold">
+                                                        {med}
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleRemoveMedium(med)}
+                                                            className="hover:text-red-500 font-bold ml-1 cursor-pointer"
+                                                        >
+                                                            ×
+                                                        </button>
+                                                    </span>
+                                                ))}
+                                            </div>
+                                        )}
                                     </div>
 
-                                    {/* Syllabuses Tag Input */}
+                                    {/* 2. Target Syllabuses */}
                                     <div className="space-y-2">
                                         <div className="flex items-center justify-between">
                                             <label className="block text-[10px] font-bold text-dark uppercase tracking-wider">Target Syllabuses *</label>
-                                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${syllabusesList.length >= 4 ? "bg-amber-100 text-amber-700" : "bg-gray-100 text-gray-500"}`}>
+                                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">
                                                 {syllabusesList.length} selected
                                             </span>
                                         </div>
                                         <p className="text-[11px] text-gray-500 leading-relaxed">
                                             Select <strong>only the syllabuses you actively teach</strong>. Your target grades &amp; levels below will update automatically.
                                         </p>
-                                        
-                                        {/* Exact 4 Canonical Syllabus Toggle Buttons */}
-                                        <div className="flex flex-wrap gap-2 mb-2">
+                                        <div className="flex flex-wrap gap-2">
                                             {presetSyllabuses.map((preset) => {
                                                 const isSelected = syllabusesList.includes(preset);
                                                 return (
@@ -441,10 +582,9 @@ export default function BecomeATutorPage() {
                                         </div>
                                     </div>
 
-                                    {/* Target Grades / Levels — cascades from selected syllabuses */}
+                                    {/* 3. Target Grades / Levels — cascades from selected syllabuses */}
                                     <div className="space-y-3">
                                         <label className="block text-[10px] font-bold text-dark uppercase tracking-wider">Target Grades &amp; Levels</label>
-                                        
                                         {syllabusesList.length === 0 ? (
                                             <p className="text-xs text-gray-400 bg-gray-50 border border-dashed border-gray-200 rounded-xl px-4 py-3">
                                                 Select at least one syllabus above to choose your target grades &amp; levels.
@@ -469,8 +609,8 @@ export default function BecomeATutorPage() {
                                                                             onClick={() => isSelected ? handleRemoveGrade(preset) : handleAddGrade(preset)}
                                                                             className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg transition-colors cursor-pointer border ${
                                                                                 isSelected
-                                                                                    ? "bg-emerald-600 text-white border-emerald-600"
-                                                                                    : "bg-white text-gray-600 hover:bg-emerald-50 hover:text-emerald-700 border-gray-200"
+                                                                                    ? "bg-primary text-white border-primary"
+                                                                                    : "bg-white text-gray-600 hover:bg-primary/10 hover:text-primary border-gray-200"
                                                                             }`}
                                                                         >
                                                                             {isSelected ? "✓ " : "+ "}{preset}
@@ -496,88 +636,140 @@ export default function BecomeATutorPage() {
                                                     }
                                                 }}
                                                 placeholder="Optional: add a specific grade or level..."
-                                                className="flex-1 border border-gray-100 bg-gray-50/50 rounded-xl px-3.5 py-2.5 text-sm text-dark placeholder-gray-400 focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 outline-none transition-all"
-                                            />
-                                            <button
-                                                type="button"
-                                                onClick={() => handleAddGrade()}
-                                                className="px-4 py-2.5 bg-emerald-600 text-white font-bold text-xs rounded-xl hover:bg-emerald-700 transition-all cursor-pointer shrink-0"
-                                            >
-                                                + Add
-                                            </button>
-                                        </div>
-                                        
-                                        <div className="flex flex-wrap gap-2 pt-1">
-                                            {gradesList.map((grade) => (
-                                                <span key={grade} className="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-xl text-xs font-bold">
-                                                    {grade}
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => handleRemoveGrade(grade)}
-                                                        className="hover:text-red-500 font-bold ml-1 cursor-pointer"
-                                                    >
-                                                        ×
-                                                    </button>
-                                                </span>
-                                            ))}
-                                        </div>
-                                    </div>
-
-                                    {/* Mediums of Instruction Tag Input */}
-                                    <div className="space-y-2">
-                                        <label className="block text-[10px] font-bold text-dark uppercase tracking-wider">Mediums of Instruction *</label>
-                                        
-                                        {/* Quick Preset Buttons */}
-                                        <div className="flex flex-wrap gap-1.5 mb-2">
-                                            {["English", "Sinhala", "Tamil"].map((preset) => (
-                                                <button
-                                                    key={preset}
-                                                    type="button"
-                                                    onClick={() => handleAddMedium(preset)}
-                                                    className="px-2.5 py-1 text-[11px] font-semibold bg-gray-100 hover:bg-primary/10 hover:text-primary rounded-lg transition-colors cursor-pointer"
-                                                >
-                                                    + {preset}
-                                                </button>
-                                            ))}
-                                        </div>
-
-                                        <div className="flex items-center gap-2">
-                                            <input
-                                                type="text"
-                                                value={mediumInput}
-                                                onChange={(e) => setMediumInput(e.target.value)}
-                                                onKeyDown={(e) => {
-                                                    if (e.key === "Enter") {
-                                                        e.preventDefault();
-                                                        handleAddMedium();
-                                                    }
-                                                }}
-                                                placeholder="Type medium or click presets above..."
                                                 className="flex-1 border border-gray-100 bg-gray-50/50 rounded-xl px-3.5 py-2.5 text-sm text-dark placeholder-gray-400 focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all"
                                             />
                                             <button
                                                 type="button"
-                                                onClick={() => handleAddMedium()}
+                                                onClick={() => handleAddGrade()}
                                                 className="px-4 py-2.5 bg-primary text-white font-bold text-xs rounded-xl hover:bg-primary-dark transition-all cursor-pointer shrink-0"
                                             >
                                                 + Add
                                             </button>
                                         </div>
-                                        
-                                        <div className="flex flex-wrap gap-2 pt-1">
-                                            {mediumsList.map((med) => (
-                                                <span key={med} className="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-xl text-xs font-bold">
-                                                    {med}
+
+                                        {gradesList.length > 0 && (
+                                            <div className="flex flex-wrap gap-2 pt-1">
+                                                {gradesList.map((grade) => (
+                                                    <span key={grade} className="inline-flex items-center gap-1.5 px-3 py-1 bg-primary/10 text-primary border border-primary/20 rounded-xl text-xs font-bold">
+                                                        {grade}
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleRemoveGrade(grade)}
+                                                            className="hover:text-red-500 font-bold ml-1 cursor-pointer"
+                                                        >
+                                                            ×
+                                                        </button>
+                                                    </span>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    {/* 4. Subjects You Teach — cascades from selected Grades & Levels + Did-you-mean check */}
+                                    <div className="space-y-3">
+                                        <label className="block text-[10px] font-bold text-dark uppercase tracking-wider">Subjects You Teach *</label>
+
+                                        {availableSubjects.length > 0 ? (
+                                            <div className="bg-gray-50/70 border border-gray-100 rounded-2xl p-3 space-y-2">
+                                                <span className="text-[10px] font-extrabold text-primary uppercase tracking-wider block">
+                                                    Available Subjects for Your Selected Levels
+                                                </span>
+                                                <div className="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto pr-1">
+                                                    {availableSubjects.map((sub) => {
+                                                        const isSelected = subjectsList.some((s) => s.toLowerCase() === sub.toLowerCase());
+                                                        return (
+                                                            <button
+                                                                key={sub}
+                                                                type="button"
+                                                                onClick={() => isSelected ? handleRemoveSubject(sub) : handleAddSubject(sub)}
+                                                                className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg transition-colors cursor-pointer border ${
+                                                                    isSelected
+                                                                        ? "bg-primary text-white border-primary"
+                                                                        : "bg-white text-gray-600 hover:bg-primary/10 hover:text-primary border-gray-200"
+                                                                }`}
+                                                            >
+                                                                {isSelected ? "✓ " : "+ "}{sub}
+                                                            </button>
+                                                        );
+                                                    })}
+                                                </div>
+                                            </div>
+                                        ) : (
+                                            <p className="text-xs text-gray-400 bg-gray-50 border border-dashed border-gray-200 rounded-xl px-4 py-3">
+                                                Select your syllabus &amp; target grades above to see matching subjects — or add a custom subject below.
+                                            </p>
+                                        )}
+
+                                        <div className="flex items-center gap-2">
+                                            <input
+                                                type="text"
+                                                value={subjectInput}
+                                                onChange={(e) => {
+                                                    setSubjectInput(e.target.value);
+                                                    if (subjectSuggestion) setSubjectSuggestion(null);
+                                                }}
+                                                onKeyDown={(e) => {
+                                                    if (e.key === "Enter") {
+                                                        e.preventDefault();
+                                                        handleAddSubject();
+                                                    }
+                                                }}
+                                                placeholder="Optional: add another subject..."
+                                                className="flex-1 border border-gray-100 bg-gray-50/50 rounded-xl px-3.5 py-2.5 text-sm text-dark placeholder-gray-400 focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all"
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={() => handleAddSubject()}
+                                                className="px-4 py-2.5 bg-primary text-white font-bold text-xs rounded-xl hover:bg-primary-dark transition-all cursor-pointer shrink-0"
+                                            >
+                                                + Add
+                                            </button>
+                                        </div>
+
+                                        {/* Did you mean? duplicate prevention prompt */}
+                                        {subjectSuggestion && (
+                                            <div className="p-3.5 bg-amber-50 border border-amber-200 rounded-2xl space-y-2.5">
+                                                <p className="text-xs text-amber-900 font-semibold">
+                                                    We already have similar subject(s) in our curriculum. Did you mean one of these?
+                                                </p>
+                                                <div className="flex flex-wrap gap-2">
+                                                    {subjectSuggestion.matches.map((match) => (
+                                                        <button
+                                                            key={match}
+                                                            type="button"
+                                                            onClick={() => addSubjectDirect(match)}
+                                                            className="px-3 py-1.5 bg-primary hover:bg-primary-dark text-white text-xs font-bold rounded-xl transition-all cursor-pointer"
+                                                        >
+                                                            Use &ldquo;{match}&rdquo;
+                                                        </button>
+                                                    ))}
                                                     <button
                                                         type="button"
-                                                        onClick={() => handleRemoveMedium(med)}
-                                                        className="hover:text-red-500 font-bold ml-1 cursor-pointer"
+                                                        onClick={() => addSubjectDirect(subjectSuggestion.typed)}
+                                                        className="px-3 py-1.5 bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 text-xs font-bold rounded-xl transition-all cursor-pointer"
                                                     >
-                                                        ×
+                                                        Add &ldquo;{subjectSuggestion.typed}&rdquo; as new
                                                     </button>
-                                                </span>
-                                            ))}
-                                        </div>
+                                                </div>
+                                            </div>
+                                        )}
+
+                                        {subjectsList.length > 0 && (
+                                            <div className="flex flex-wrap gap-2 pt-1">
+                                                {subjectsList.map((sub) => (
+                                                    <span key={sub} className="inline-flex items-center gap-1.5 px-3 py-1 bg-primary/10 text-primary border border-primary/20 rounded-xl text-xs font-bold">
+                                                        {sub}
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleRemoveSubject(sub)}
+                                                            className="hover:text-red-500 font-bold ml-1 cursor-pointer"
+                                                        >
+                                                            ×
+                                                        </button>
+                                                    </span>
+                                                ))}
+                                            </div>
+                                        )}
                                     </div>
 
                                     <div className="space-y-1.5">
@@ -597,8 +789,8 @@ export default function BecomeATutorPage() {
                                     </div>
 
                                     {/* Profile Photo Uploader */}
-                                    <div className="space-y-1.5 p-4 bg-emerald-50/50 rounded-2xl border border-emerald-100/80">
-                                        <label className="block text-[10px] font-bold text-emerald-800 uppercase tracking-wider">
+                                    <div className="space-y-1.5 p-4 bg-primary/5 rounded-2xl border border-primary/15">
+                                        <label className="block text-[10px] font-bold text-primary uppercase tracking-wider">
                                             Profile Photo (Optional)
                                         </label>
                                         <div className="flex items-center gap-4">
@@ -606,15 +798,15 @@ export default function BecomeATutorPage() {
                                                 <img
                                                     src={form.image}
                                                     alt="Profile preview"
-                                                    className="w-14 h-14 rounded-2xl object-cover border-2 border-emerald-500 shadow-sm"
+                                                    className="w-14 h-14 rounded-2xl object-cover border-2 border-primary shadow-sm"
                                                 />
                                             ) : (
-                                                <div className="w-14 h-14 rounded-2xl bg-emerald-100/70 border border-emerald-200 flex items-center justify-center text-emerald-600 font-bold text-xs shrink-0">
+                                                <div className="w-14 h-14 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary font-bold text-xs shrink-0">
                                                     Photo
                                                 </div>
                                             )}
                                             <div className="flex-1 space-y-1">
-                                                <label className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl cursor-pointer transition-all shadow-sm">
+                                                <label className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-primary hover:bg-primary-dark text-white font-bold text-xs rounded-xl cursor-pointer transition-all shadow-sm">
                                                     Upload Photo
                                                     <input
                                                         type="file"
