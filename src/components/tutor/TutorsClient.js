@@ -1,6 +1,7 @@
 "use client";
 import { useState, useCallback, useEffect, useTransition, useRef } from "react";
 import TutorCard from "@/components/tutor/TutorCard";
+import { CANONICAL_SYLLABUSES, TUTOR_FILTER_GRADES } from "@/constants/curriculum";
 import {
   Search,
   SlidersHorizontal,
@@ -22,6 +23,7 @@ function buildQueryString(filters, page) {
   if (filters.search) params.set("search", filters.search);
   filters.types.forEach((t) => params.append("type", t));
   filters.syllabuses.forEach((s) => params.append("syllabus", s));
+  filters.grades.forEach((g) => params.append("grade", g));
   filters.mediums.forEach((m) => params.append("medium", m));
   filters.formats.forEach((f) => params.append("format", f));
   if (filters.online) params.set("online", "true");
@@ -35,6 +37,7 @@ const INITIAL_FILTERS = {
   search: "",
   types: [],
   syllabuses: [],
+  grades: [],
   mediums: [],
   formats: [],
   online: false,
@@ -113,6 +116,7 @@ export default function TutorsClient({ initialTutors, initialTotal, pageSize }) 
     filters.search ||
     filters.types.length > 0 ||
     filters.syllabuses.length > 0 ||
+    filters.grades.length > 0 ||
     filters.mediums.length > 0 ||
     filters.formats.length > 0 ||
     filters.online ||
@@ -205,21 +209,9 @@ export default function TutorsClient({ initialTutors, initialTotal, pageSize }) 
 
               {/* Syllabus */}
               <div className="space-y-3">
-                <h3 className="text-xs font-bold text-dark uppercase tracking-wider">Syllabus & Category</h3>
+                <h3 className="text-xs font-bold text-dark uppercase tracking-wider">Syllabus</h3>
                 <div className="space-y-2.5">
-                  {[
-                    "Local A/L",
-                    "Local O/L",
-                    "Junior Secondary (Grade 6-9)",
-                    "Primary & Early Years (Grade 1-5)",
-                    "Edexcel / Pearson",
-                    "Cambridge (CAIE)",
-                    "English Language & Fluency",
-                    "National Languages",
-                    "Foreign Languages",
-                    "IT, Software & Engineering",
-                    "Arts, Music & Creative",
-                  ].map((s) => (
+                  {CANONICAL_SYLLABUSES.map((s) => (
                     <label key={s} className="flex items-center gap-2 text-xs text-gray-500 cursor-pointer hover:text-dark">
                       <input
                         type="checkbox"
@@ -228,6 +220,24 @@ export default function TutorsClient({ initialTutors, initialTotal, pageSize }) 
                         className="w-3.5 h-3.5 rounded text-primary focus:ring-primary border-gray-200"
                       />
                       <span>{s}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              {/* Grade / Level */}
+              <div className="space-y-3">
+                <h3 className="text-xs font-bold text-dark uppercase tracking-wider">Grade / Level</h3>
+                <div className="space-y-2.5 max-h-48 overflow-y-auto pr-1">
+                  {TUTOR_FILTER_GRADES.map((g) => (
+                    <label key={g} className="flex items-center gap-2 text-xs text-gray-500 cursor-pointer hover:text-dark">
+                      <input
+                        type="checkbox"
+                        checked={filters.grades.includes(g)}
+                        onChange={() => toggle("grades", g)}
+                        className="w-3.5 h-3.5 rounded text-primary focus:ring-primary border-gray-200"
+                      />
+                      <span>{g}</span>
                     </label>
                   ))}
                 </div>

@@ -121,7 +121,7 @@ export async function POST(request) {
                 studentId: user?.id || null,
                 studentName: studentName.trim(),
                 studentEmail: studentEmail.trim(),
-                syllabus: syllabus || "Local A/L",
+                syllabus: syllabus || "Local",
                 gradeOrAge: gradeOrAge || "Not Specified",
                 subject: subject.trim(),
                 classType: classType || "Revision & Theory",

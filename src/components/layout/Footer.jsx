@@ -7,9 +7,10 @@ const footerLinks = {
         { label: "Browse Subjects",   href: "/syllabus"         },
         { label: "Video Lessons",     href: "/videos"           },
         { label: "Find a Tutor",      href: "/tutors"           },
-        { label: "Local A/L",         href: "/syllabus/local-al"},
-        { label: "Edexcel",           href: "/syllabus/edexcel" },
-        { label: "Cambridge",         href: "/syllabus/cambridge"},
+        { label: "Local Syllabus",    href: "/syllabus/local"    },
+        { label: "Cambridge (CAIE)",  href: "/syllabus/cambridge"},
+        { label: "Edexcel / Pearson", href: "/syllabus/edexcel"  },
+        { label: "Other Programs",    href: "/syllabus/other"    },
     ],
     Platform: [
         { label: "About TutorHub",    href: "/about"            },
