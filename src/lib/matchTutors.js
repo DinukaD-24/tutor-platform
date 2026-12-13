@@ -40,6 +40,21 @@ const NOISE_WORDS = new Set([
   "area",
   "around",
   "near",
+  "sri",
+  "lanka",
+  "province",
+  "western",
+  "central",
+  "southern",
+  "northern",
+  "eastern",
+  "north",
+  "south",
+  "east",
+  "west",
+  "sabaragamuwa",
+  "uva",
+  "wayamba",
 ]);
 
 const SUBJECT_ALIAS_GROUPS = [
@@ -186,6 +201,7 @@ export function findMatchingTutors(request, candidates = [], maxResults = 15) {
 
     // +40 Grade / Level match
     const tutorGrades = tutor.grades || [];
+    let gradeMatched = false;
     if (targetGrade) {
       const exactGrade = tutorGrades.some(
         (g) => g.toLowerCase() === (request.gradeOrAge || "").toLowerCase()
@@ -193,7 +209,8 @@ export function findMatchingTutors(request, candidates = [], maxResults = 15) {
       const inferredGrade = tutorGrades.some((g) =>
         g.toLowerCase().includes(targetGrade.toLowerCase())
       );
-      if (exactGrade || inferredGrade) score += 40;
+      gradeMatched = exactGrade || inferredGrade;
+      if (gradeMatched) score += 40;
     }
 
     // +30 Location / District match
@@ -204,17 +221,33 @@ export function findMatchingTutors(request, candidates = [], maxResults = 15) {
       if (locationMatched) score += 30;
     }
 
+    // In "Online & Physical" mode, a Physical-only tutor (cannot teach online)
+    // should only match if they are in the requested district/town.
+    const tutorIsPhysicalOnly = Boolean(tutor.physicalAvailable) && !tutor.onlineAvailable;
+    if (!isPhysicalOnly && tutorIsPhysicalOnly && locationTokens.length > 0 && !locationMatched) {
+      continue;
+    }
+
     // +20 Medium bonus when confirmed
     if (targetMedium && langMatch) score += 20;
 
-    scored.push({ tutor, score, locationMatched });
+    scored.push({ tutor, score, locationMatched, gradeMatched });
+  }
+
+  let finalPool = scored;
+
+  // Prefer grade-matched tutors strictly when at least 1 tutor matches the requested grade
+  if (targetGrade) {
+    const gradeMatches = finalPool.filter((item) => item.gradeMatched);
+    if (gradeMatches.length > 0) {
+      finalPool = gradeMatches;
+    }
   }
 
   // For Physical Only requests with a location, if at least 1 tutor matches the district/town,
   // prioritize only location-matched tutors so distant tutors don't get irrelevant emails.
-  let finalPool = scored;
   if (isPhysicalOnly && locationTokens.length > 0) {
-    const localMatches = scored.filter((item) => item.locationMatched);
+    const localMatches = finalPool.filter((item) => item.locationMatched);
     if (localMatches.length > 0) {
       finalPool = localMatches;
     }

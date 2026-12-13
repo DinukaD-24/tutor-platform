@@ -161,6 +161,8 @@ export async function POST(request) {
                     grades: true,
                     languages: true,
                     location: true,
+                    onlineAvailable: true,
+                    physicalAvailable: true,
                     rating: true,
                 },
             });
