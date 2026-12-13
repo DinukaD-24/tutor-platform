@@ -363,9 +363,36 @@ export async function getTopReviews(limit = 6) {
       tutor: r.tutor?.name || "Verified Tutor",
       tutorSlug: r.tutor?.slug || r.tutorId,
       avatar: r.student.charAt(0).toUpperCase(),
+      source: "student",
     }));
   } catch (error) {
     console.error("Error fetching top reviews:", error);
+    return [];
+  }
+}
+
+export async function getApprovedPlatformReviews(limit = 6) {
+  try {
+    const reviews = await prisma.platformReview.findMany({
+      where: { approved: true },
+      take: limit,
+      orderBy: { createdAt: "desc" },
+    });
+
+    return reviews.map((r) => ({
+      id: `platform-${r.id}`,
+      student: r.name,
+      grade: r.subtitle || (r.role === "TUTOR" ? "Verified Tutor" : "Student"),
+      rating: r.rating,
+      comment: r.comment,
+      tutor: r.role === "TUTOR" ? "Tutor" : "Student",
+      tutorSlug: null,
+      avatar: (r.name || "U").charAt(0).toUpperCase(),
+      source: "platform",
+      role: r.role,
+    }));
+  } catch (error) {
+    console.error("Error fetching platform reviews:", error);
     return [];
   }
 }

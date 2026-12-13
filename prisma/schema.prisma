@@ -281,4 +281,20 @@ model UserRole {
   @@index([email])
   @@index([userId])
 }
+
+model PlatformReview {
+  id        String   @id @default(cuid())
+  userId    String?
+  userEmail String
+  name      String
+  role      String   @default("TUTOR")
+  subtitle  String?
+  rating    Int
+  comment   String
+  approved  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([approved])
+  @@index([userEmail])
+}
 
