@@ -31,8 +31,9 @@ export default function ExploreClient() {
 
     // Form States for Create Request
     const [formSyllabus, setFormSyllabus] = useState("Local");
-    const [formGradeOrAge, setFormGradeOrAge] = useState("Grade 12");
+    const [formGradeOrAge, setFormGradeOrAge] = useState("Local A/L (Grade 12-13)");
     const [formSubject, setFormSubject] = useState("");
+    const [formMedium, setFormMedium] = useState("Any");
     const [formClassType, setFormClassType] = useState("Revision & Theory");
     const [formMode, setFormMode] = useState("Online & Physical");
     const [formLocation, setFormLocation] = useState("");
@@ -41,6 +42,7 @@ export default function ExploreClient() {
     const [formStudentEmail, setFormStudentEmail] = useState("");
     const [submittingReq, setSubmittingReq] = useState(false);
     const [createError, setCreateError] = useState("");
+    const [postSuccessMsg, setPostSuccessMsg] = useState("");
 
     // Contact Modal Form States
     const [contactMessage, setContactMessage] = useState("");
@@ -127,6 +129,7 @@ export default function ExploreClient() {
                     syllabus: formSyllabus,
                     gradeOrAge: formGradeOrAge,
                     subject: formSubject,
+                    medium: formMedium,
                     classType: formClassType,
                     mode: formMode,
                     location: formLocation,
@@ -135,10 +138,18 @@ export default function ExploreClient() {
             });
 
             if (res.ok) {
+                const data = await res.json();
                 setShowCreateModal(false);
                 setFormSubject("");
                 setFormMessage("");
                 setFormLocation("");
+                setFormMedium("Any");
+                const count = data?.notifiedTutorsCount || 0;
+                setPostSuccessMsg(
+                    count > 0
+                        ? `Tuition request posted! We emailed ${count} matching ${count === 1 ? "tutor" : "tutors"} about your request.`
+                        : "Tuition request posted! Verified tutors can now view and respond to your request."
+                );
                 fetchRequests();
             } else {
                 const err = await res.json();
@@ -198,6 +209,19 @@ export default function ExploreClient() {
     return (
         <main className="min-h-screen bg-[#f4f9f8] text-dark pt-24 pb-20">
             <div className="max-w-7xl mx-auto px-4 sm:px-6">
+
+                {/* ── SUCCESS BANNER ── */}
+                {postSuccessMsg && (
+                    <div className="mb-6 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-2xl px-5 py-3.5 text-sm font-bold flex items-center justify-between gap-4 shadow-xs">
+                        <span>✅ {postSuccessMsg}</span>
+                        <button
+                            onClick={() => setPostSuccessMsg("")}
+                            className="text-emerald-600 hover:text-emerald-900 font-black text-xs cursor-pointer"
+                        >
+                            Dismiss
+                        </button>
+                    </div>
+                )}
 
                 {/* ── HERO BANNER ── */}
                 <div className="relative rounded-3xl overflow-hidden bg-gradient-to-r from-[#063d34] via-[#074a3f] to-[#032924] p-6 sm:p-10 mb-8 shadow-xl text-white">
@@ -380,6 +404,11 @@ export default function ExploreClient() {
                                                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider text-emerald-800 bg-emerald-50 border border-emerald-200/60">
                                                     {req.classType || "Revision & Theory"}
                                                 </span>
+                                                {req.medium && req.medium !== "Any" && (
+                                                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200/60">
+                                                        {req.medium} Medium
+                                                    </span>
+                                                )}
                                                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold text-gray-600 bg-gray-50 border border-gray-100 flex items-center gap-1">
                                                     <Globe size={11} className="text-[#0d8a6e]" />
                                                     {req.mode}
@@ -561,18 +590,31 @@ export default function ExploreClient() {
                                     </div>
                                 </div>
 
-                                {/* Subject & Class Type */}
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                {/* Subject, Medium & Class Type */}
+                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                     <div className="space-y-1">
                                         <label className="font-extrabold text-gray-400 uppercase tracking-wider block">Subject / Skill Needed *</label>
                                         <input
                                             type="text"
                                             value={formSubject}
                                             onChange={(e) => setFormSubject(e.target.value)}
-                                            placeholder="e.g. Physics, Combined Maths, Guitar, Spoken English"
+                                            placeholder="e.g. Mathematics, Physics, Guitar"
                                             required
                                             className="w-full border border-gray-200 bg-gray-50/50 rounded-xl px-3 py-2 text-dark font-semibold outline-none focus:border-[#0d8a6e]"
                                         />
+                                    </div>
+                                    <div className="space-y-1">
+                                        <label className="font-extrabold text-gray-400 uppercase tracking-wider block">Medium</label>
+                                        <select
+                                            value={formMedium}
+                                            onChange={(e) => setFormMedium(e.target.value)}
+                                            className="w-full border border-gray-200 bg-white rounded-xl px-3 py-2 text-dark font-semibold outline-none focus:border-[#0d8a6e]"
+                                        >
+                                            <option value="Any">Any Medium</option>
+                                            <option value="English">English Medium</option>
+                                            <option value="Sinhala">Sinhala Medium</option>
+                                            <option value="Tamil">Tamil Medium</option>
+                                        </select>
                                     </div>
                                     <div className="space-y-1">
                                         <label className="font-extrabold text-gray-400 uppercase tracking-wider block">Class Focus / Type</label>

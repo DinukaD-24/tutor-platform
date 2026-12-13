@@ -239,6 +239,7 @@ model TuitionRequest {
   syllabus     String                  // Local A/L, Local O/L, Edexcel, Cambridge, Other / Custom
   gradeOrAge   String                  // e.g. Grade 11, Age 15, Adult Learner
   subject      String                  // e.g. Physics, Combined Maths, Guitar, Spoken English
+  medium       String                  @default("Any") // Any, English, Sinhala, Tamil
   classType    String                  @default("Revision & Theory") // Theory, Revision, Paper Class, General, Skill
   mode         String                  @default("Online & Physical") // Online, Physical, Online & Physical
   location     String?                 // District / City if physical
