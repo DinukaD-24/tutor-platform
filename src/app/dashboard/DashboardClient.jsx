@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
+import PlatformReviewCard from "@/components/dashboard/PlatformReviewCard";
 import {
     LayoutDashboard, BookOpen, Upload, FileText,
     BarChart2, Users, Star, Clock, TrendingUp,
@@ -313,6 +314,7 @@ export default function DashboardClient({ tutor: initialTutor }) {
             icon: <Mail size={18} />,
             badge: unreadCount > 0 ? unreadCount : null,
         },
+        { label: "Share Feedback",    icon: <MessageSquare size={18} /> },
         { label: "Sign Out",          icon: <LogOut size={18} />, onClick: handleSignOut, isDestructive: true },
     ];
 
@@ -1347,6 +1349,10 @@ export default function DashboardClient({ tutor: initialTutor }) {
                                     </button>
                                 </form>
                             </div>
+                        )}
+
+                        {activeTab === "Share Feedback" && (
+                            <PlatformReviewCard />
                         )}
 
                     </div>

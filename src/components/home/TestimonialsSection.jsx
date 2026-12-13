@@ -25,10 +25,13 @@ function StarRating({ rating }) {
     );
 }
 
-export default function TestimonialsSection({ dbReviews }) {
-    if (!dbReviews || dbReviews.length === 0) {
-        return null; // Gracefully hide until real student reviews are posted
+export default function TestimonialsSection({ dbReviews = [], platformReviews = [] }) {
+    const combined = [...platformReviews, ...dbReviews].slice(0, 6);
+    if (combined.length === 0) {
+        return null; // Gracefully hide until real reviews are posted
     }
+
+    const hasPlatformReviews = platformReviews.length > 0;
 
     return (
         <section className="py-20 lg:py-24 bg-gray-50/50 border-t border-gray-100 relative">
@@ -37,19 +40,22 @@ export default function TestimonialsSection({ dbReviews }) {
                 <FadeIn className="text-center max-w-2xl mx-auto mb-16 space-y-3.5">
                     <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider text-primary bg-primary/10 border border-primary/20 shadow-2xs">
                         <MessageSquareQuote size={13} />
-                        Student Stories
+                        {hasPlatformReviews ? "Community Stories" : "Student Stories"}
                     </span>
                     <h2 className="text-3xl md:text-4xl lg:text-5xl font-black text-dark tracking-tight">
-                        What Students Are Saying
+                        {hasPlatformReviews ? "What Students & Tutors Are Saying" : "What Students Are Saying"}
                     </h2>
                     <p className="text-gray-600 text-sm sm:text-base leading-relaxed font-medium">
-                        Real experiences from students who found their ideal tutor through TutorHub.
+                        {hasPlatformReviews
+                            ? "Real experiences from students and tutors connecting through TutorHub."
+                            : "Real experiences from students who found their ideal tutor through TutorHub."}
                     </p>
                 </FadeIn>
 
                 <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {dbReviews.map((t, idx) => {
+                    {combined.map((t, idx) => {
                         const color = t.color || colorGradients[idx % colorGradients.length];
+                        const isPlatform = t.source === "platform";
                         return (
                             <StaggerItem key={t.id}>
                                 <div className="bg-white rounded-3xl border border-gray-100/90 p-6 lg:p-7 shadow-[0_8px_30px_rgb(0,0,0,0.02)] hover:border-primary/40 hover:-translate-y-1.5 hover:shadow-[0_20px_40px_rgba(33,131,150,0.08)] transition-all duration-300 flex flex-col justify-between gap-5 h-full relative overflow-hidden group">
@@ -67,7 +73,7 @@ export default function TestimonialsSection({ dbReviews }) {
                                         </p>
                                     </div>
 
-                                    {/* Student Info */}
+                                    {/* Author Info */}
                                     <div className="flex items-center gap-3 pt-4 border-t border-gray-100/80 relative z-10">
                                         <div className={`w-10 h-10 rounded-full bg-gradient-to-br ${color} text-white font-black text-sm flex items-center justify-center shrink-0 shadow-xs border-2 border-white`}>
                                             {t.avatar}
@@ -80,7 +86,11 @@ export default function TestimonialsSection({ dbReviews }) {
                                                 {t.grade}
                                             </span>
                                         </div>
-                                        {t.tutorSlug ? (
+                                        {isPlatform ? (
+                                            <span className="ml-auto text-[10px] font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 shrink-0">
+                                                {t.role === "TUTOR" ? "Tutor" : "Student"}
+                                            </span>
+                                        ) : t.tutorSlug ? (
                                             <Link
                                                 href={`/tutors/${t.tutorSlug}`}
                                                 className="ml-auto text-[10px] font-extrabold text-primary hover:text-primary-dark bg-primary/10 hover:bg-primary/20 px-2.5 py-1 rounded-full border border-primary/20 shrink-0 transition-colors"

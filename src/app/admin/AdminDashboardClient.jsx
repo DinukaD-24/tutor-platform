@@ -3,9 +3,10 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
+import AdminPlatformReviewsTab from "@/components/admin/AdminPlatformReviewsTab";
 import {
     Database, Inbox, Check, X, Plus, Trash2, Edit2,
-    RefreshCw, LogOut, ShieldCheck, Info, Mail, AlertTriangle, ArrowRight, AlertCircle
+    RefreshCw, LogOut, ShieldCheck, Info, Mail, AlertTriangle, ArrowRight, AlertCircle, MessageSquareQuote
 } from "lucide-react";
 
 export default function AdminDashboardClient() {
@@ -576,6 +577,17 @@ const MODEL_DEFAULT_TEMPLATES = {
                         <Database size={16} />
                         Database Manager
                     </button>
+                    <button
+                        onClick={() => setActiveTab("reviews")}
+                        className={`px-5 py-3 text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-2 ${
+                            activeTab === "reviews"
+                                ? "border-primary text-primary"
+                                : "border-transparent text-gray-400 hover:text-dark"
+                        }`}
+                    >
+                        <MessageSquareQuote size={16} />
+                        Platform Reviews
+                    </button>
                 </div>
 
                 {/* Tab content */}
@@ -708,6 +720,8 @@ const MODEL_DEFAULT_TEMPLATES = {
                             </div>
                         )}
                     </div>
+                ) : activeTab === "reviews" ? (
+                    <AdminPlatformReviewsTab />
                 ) : (
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                         {/* Sidebar selector */}
