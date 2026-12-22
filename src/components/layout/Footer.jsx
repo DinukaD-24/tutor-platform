@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Mail, MapPin, ArrowRight, Sparkles } from "lucide-react";
+import { Mail, MapPin, ArrowRight } from "lucide-react";
 
 const footerLinks = {
     Explore: [
@@ -69,13 +69,13 @@ export default function Footer() {
                     {/* Link Columns */}
                     {Object.entries(footerLinks).map(([group, links]) => (
                         <div key={group} className="space-y-4">
-                            <h4 className="text-xs font-black text-dark uppercase tracking-wider">{group}</h4>
+                            <h3 className="text-xs font-bold text-dark uppercase tracking-wider">{group}</h3>
                             <ul className="space-y-2.5">
                                 {links.map((link) => (
                                     <li key={link.href}>
                                         <Link
                                             href={link.href}
-                                            className="text-xs text-gray-600 hover:text-primary font-bold transition-colors"
+                                            className="text-xs text-gray-600 hover:text-primary font-medium transition-colors"
                                         >
                                             {link.label}
                                         </Link>
@@ -87,25 +87,24 @@ export default function Footer() {
 
                     {/* Contact Column */}
                     <div className="space-y-4">
-                        <h4 className="text-xs font-black text-dark uppercase tracking-wider">Contact</h4>
+                        <h3 className="text-xs font-bold text-dark uppercase tracking-wider">Contact</h3>
                         <ul className="space-y-3 text-xs">
                             <li className="flex items-start gap-2.5">
                                 <Mail size={14} className="text-primary shrink-0 mt-0.5" />
-                                <a href="mailto:tutorhubadmin@gmail.com" className="text-gray-600 hover:text-primary font-bold transition-colors break-all">
+                                <a href="mailto:tutorhubadmin@gmail.com" className="text-gray-600 hover:text-primary font-medium transition-colors break-all">
                                     tutorhubadmin@gmail.com
                                 </a>
                             </li>
                             <li className="flex items-start gap-2.5">
                                 <MapPin size={14} className="text-primary shrink-0 mt-0.5" />
-                                <span className="text-gray-600 font-semibold">Colombo, Sri Lanka</span>
+                                <span className="text-gray-600 font-medium">Colombo, Sri Lanka</span>
                             </li>
                         </ul>
                         <div className="pt-2">
                             <Link
                                 href="/become-a-tutor"
-                                className="inline-flex items-center gap-1.5 text-xs font-black text-primary hover:text-primary-dark transition-colors"
+                                className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-primary-dark transition-colors"
                             >
-                                <Sparkles size={12} />
                                 Become a Tutor <ArrowRight size={12} />
                             </Link>
                         </div>

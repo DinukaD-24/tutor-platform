@@ -232,7 +232,7 @@ export default function ExploreClient() {
     };
 
     return (
-        <main className="min-h-screen bg-[#f4f9f8] text-dark pt-24 pb-20">
+        <main className="min-h-screen bg-background text-dark pt-10 pb-20">
             <div className="max-w-7xl mx-auto px-4 sm:px-6">
 
                 {/* ── SUCCESS BANNER ── */}
@@ -249,24 +249,22 @@ export default function ExploreClient() {
                 )}
 
                 {/* ── HERO BANNER ── */}
-                <div className="relative rounded-3xl overflow-hidden bg-gradient-to-r from-[#063d34] via-[#074a3f] to-[#032924] p-6 sm:p-10 mb-8 shadow-xl text-white">
-                    <div className="absolute top-0 right-0 w-80 h-80 bg-[#14e1be]/10 rounded-full blur-3xl pointer-events-none" />
-                    <div className="relative z-10 max-w-3xl space-y-4">
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider text-[#2eedc4] bg-[#2eedc4]/10 border border-[#2eedc4]/30">
-                            <Sparkles size={13} />
-                            Student Tuition Request Wall
-                        </span>
-                        <h1 className="text-3xl sm:text-5xl font-black tracking-tight leading-tight">
-                            Find a Custom Tutor or Share What You Need
+                <div className="rounded-2xl bg-gradient-to-r from-dark via-[#123347] to-[#0f3f4a] p-6 sm:p-10 mb-8 shadow-md text-white">
+                    <div className="max-w-3xl space-y-4">
+                        <p className="text-xs font-semibold uppercase tracking-wider text-teal-300">
+                            Student Tuition Request Board
+                        </p>
+                        <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+                            Post what you need, and let matching tutors reach out
                         </h1>
-                        <p className="text-teal-100/80 text-sm sm:text-base leading-relaxed">
-                            Students can post custom learning requirements for A/L, O/L, International syllabuses, or extra-curricular skills (music, sports, theory/revision). Verified tutors browse this board to connect directly!
+                        <p className="text-gray-200 text-sm sm:text-base leading-relaxed">
+                            Students and parents can post requirements for Local O/L, A/L, Edexcel, Cambridge, or extra-curricular classes. Verified tutors browse this board and respond directly.
                         </p>
                         
                         <div className="pt-2 flex flex-wrap items-center gap-3">
                             {isTutor ? (
-                                <span className="inline-flex items-center gap-2 bg-white/10 text-emerald-100 px-5 py-3 rounded-full font-bold text-xs backdrop-blur-sm border border-white/15">
-                                    Tutors can respond to requests, not post them
+                                <span className="inline-flex items-center gap-2 bg-white/10 text-teal-100 px-4 py-2.5 rounded-xl font-medium text-xs border border-white/15">
+                                    Tutors can respond to student requests below (posting is for students &amp; parents)
                                 </span>
                             ) : (
                                 <button
@@ -277,16 +275,16 @@ export default function ExploreClient() {
                                         }
                                         setShowCreateModal(true);
                                     }}
-                                    className="inline-flex items-center gap-2 bg-[#0d8a6e] hover:bg-[#096d57] text-white px-6 py-3 rounded-full font-black text-sm shadow-[0_4px_20px_rgba(13,138,110,0.4)] hover:scale-105 active:scale-95 transition-all cursor-pointer border border-[#2eedc4]/30"
+                                    className="inline-flex items-center gap-2 bg-primary hover:bg-primary-dark text-white px-5 py-3 rounded-xl font-semibold text-sm transition-colors cursor-pointer"
                                 >
-                                    <Plus size={18} />
-                                    + Post a Tuition Request
+                                    <Plus size={17} />
+                                    Post a Tuition Request
                                 </button>
                             )}
 
                             <Link
                                 href="/tutors"
-                                className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white px-5 py-3 rounded-full font-extrabold text-sm backdrop-blur-sm transition-all border border-white/20"
+                                className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white px-5 py-3 rounded-xl font-semibold text-sm transition-colors border border-white/20"
                             >
                                 Browse Verified Tutors →
                             </Link>

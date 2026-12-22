@@ -51,23 +51,8 @@ export default function Navbar() {
     };
 
     return (
-        <nav className="
-            sticky
-            top-3
-            z-50
-            mx-auto
-            w-[92%]
-            max-w-7xl
-            rounded-full
-            border
-            border-white/80
-            bg-white/80
-            backdrop-blur-2xl
-            shadow-[0_8px_32px_rgba(15,37,55,0.06),0_1px_2px_rgba(255,255,255,0.8)_inset]
-            transition-all
-            duration-300
-        ">
-            <div className="flex justify-between items-center px-4 sm:px-6 py-2.5 sm:py-3">
+        <nav className="sticky top-0 z-50 w-full border-b border-gray-200/80 bg-white/95 backdrop-blur-md transition-colors">
+            <div className="max-w-7xl mx-auto flex justify-between items-center px-4 sm:px-6 h-16">
 
                 {/* Logo */}
                 <Link href="/" onClick={closeMenu} className="flex items-center gap-2 group">
@@ -83,34 +68,24 @@ export default function Navbar() {
                     </div>
                 </Link>
                 
-                {/* Desktop Navigation Link Pills */}
-                <div className="hidden md:flex items-center gap-2">
-                    <div className="flex items-center bg-gray-100/60 p-1.5 rounded-full border border-gray-200/50 shadow-inner">
-                        {NAV_LINKS.map((link) => {
-                            const active = isActive(link.href);
-                            return (
-                                <Link 
-                                    key={link.href}
-                                    href={link.href}
-                                    className={`
-                                        relative
-                                        px-4
-                                        py-1.5
-                                        rounded-full
-                                        text-xs
-                                        font-extrabold
-                                        transition-all
-                                        duration-200
-                                        ${active 
-                                            ? 'bg-white text-primary shadow-xs ring-1 ring-black/5' 
-                                            : 'text-dark/70 hover:text-primary hover:bg-white/50'}
-                                    `}
-                                >
-                                    {link.label}
-                                </Link>
-                            );
-                        })}
-                    </div>
+                {/* Desktop Navigation Links */}
+                <div className="hidden md:flex items-center gap-1">
+                    {NAV_LINKS.map((link) => {
+                        const active = isActive(link.href);
+                        return (
+                            <Link
+                                key={link.href}
+                                href={link.href}
+                                className={`px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors ${
+                                    active
+                                        ? "bg-primary-soft text-primary"
+                                        : "text-gray-600 hover:text-dark hover:bg-gray-100/70"
+                                }`}
+                            >
+                                {link.label}
+                            </Link>
+                        );
+                    })}
                 </div>
 
                 {/* Desktop User Action Buttons */}
@@ -196,27 +171,8 @@ export default function Navbar() {
                                 {/* Become a Tutor Button */}
                                 <Link
                                     href="/become-a-tutor"
-                                    className="
-                                        px-5
-                                        py-2.5
-                                        text-xs
-                                        font-black
-                                        text-white
-                                        bg-primary
-                                        hover:bg-primary-dark
-                                        rounded-full
-                                        shadow-[0_4px_14px_rgba(33,131,150,0.35)]
-                                        hover:shadow-[0_6px_20px_rgba(33,131,150,0.45)]
-                                        hover:scale-[1.03]
-                                        active:scale-[0.98]
-                                        transition-all
-                                        duration-200
-                                        flex
-                                        items-center
-                                        gap-1.5
-                                    "
+                                    className="px-4 py-2 text-xs font-semibold text-white bg-primary hover:bg-primary-dark rounded-lg transition-colors flex items-center gap-1.5"
                                 >
-                                    <Sparkles size={13} className="text-white/80" />
                                     Become a Tutor
                                 </Link>
                             </>
