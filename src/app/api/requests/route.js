@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUserWithRole } from "@/lib/auth";
+import { rateLimit } from "@/lib/rateLimit";
 import { tuitionRequestSchema } from "@/lib/validations";
 import { resend } from "@/lib/resend";
 import { findMatchingTutors } from "@/lib/matchTutors";
@@ -72,7 +73,22 @@ export async function GET(request) {
 
 export async function POST(request) {
     try {
+        const { limited, resetMs } = rateLimit(request, { limit: 5, windowMs: 300_000 });
+        if (limited) {
+            return NextResponse.json(
+                { error: "Too many tuition requests submitted. Please wait a few minutes." },
+                { status: 429, headers: { "Retry-After": String(Math.ceil(resetMs / 1000)) } }
+            );
+        }
+
         const { user, role } = await getCurrentUserWithRole();
+
+        if (!user) {
+            return NextResponse.json(
+                { error: "Please sign in with Google to post a tuition request." },
+                { status: 401 }
+            );
+        }
 
         if (role === "TUTOR") {
             return NextResponse.json(
@@ -236,7 +252,7 @@ export async function POST(request) {
     } catch (error) {
         console.error("Tuition request create POST error:", error);
         return NextResponse.json(
-            { error: error?.message || "Failed to create tuition request." },
+            { error: "Failed to create tuition request." },
             { status: 500 }
         );
     }

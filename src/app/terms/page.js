@@ -26,7 +26,7 @@ export default function TermsPage() {
             <FileText size={24} />
           </div>
           <h1 className="text-4xl font-black text-dark tracking-tight">Terms of Service</h1>
-          <p className="text-gray-500 text-sm">Last updated: July 25, 2026</p>
+          <p className="text-gray-500 text-sm">Last updated: December 22, 2026</p>
         </div>
 
         {/* Body Content */}
@@ -65,8 +65,8 @@ export default function TermsPage() {
             <h2 className="text-lg font-bold text-dark">5. Contact Information</h2>
             <p>
               For inquiries regarding these Terms of Service, please reach out to{" "}
-              <a href="mailto:dinukailangakoon@gmail.com" className="text-primary font-semibold underline">
-                dinukailangakoon@gmail.com
+              <a href="mailto:tutorhubadmin@gmail.com" className="text-primary font-semibold underline">
+                tutorhubadmin@gmail.com
               </a>.
             </p>
           </section>

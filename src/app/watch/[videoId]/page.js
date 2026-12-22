@@ -59,18 +59,22 @@ export default async function WatchPage({ params }) {
     notFound();
   }
 
-  const { subject } = video.topic;
-  const { grade } = subject;
-  const { syllabus } = grade;
+  const subject = video.topic?.subject;
+  const grade = subject?.grade;
+  const syllabus = grade?.syllabus;
 
   return (
     <main className="min-h-screen bg-background text-dark pt-24 pb-16">
       <div className="max-w-5xl mx-auto px-6 space-y-6">
         <div className="flex items-center gap-2 text-xs font-semibold text-gray-400 uppercase tracking-wider flex-wrap">
-          <Link href={`/syllabus/${syllabus.slug}/${grade.slug}/${subject.slug}/${video.topic.slug}`} className="hover:text-primary">
-            {video.topic.name}
-          </Link>
-          <ChevronRight size={12} />
+          {syllabus && grade && subject && video.topic ? (
+            <>
+              <Link href={`/syllabus/${syllabus.slug}/${grade.slug}/${subject.slug}/${video.topic.slug}`} className="hover:text-primary">
+                {video.topic.name}
+              </Link>
+              <ChevronRight size={12} />
+            </>
+          ) : null}
           <span className="text-gray-600 font-bold">{video.title}</span>
         </div>
 
@@ -87,12 +91,14 @@ export default async function WatchPage({ params }) {
         <div className="space-y-2">
           <h1 className="text-2xl font-black text-dark">{video.title}</h1>
           {video.description && <p className="text-gray-500 text-sm leading-relaxed">{video.description}</p>}
-          <Link
-            href={`/tutors/${video.tutor.slug || video.tutor.id}`}
-            className="inline-flex items-center gap-2 text-sm font-bold text-primary hover:text-primary-dark"
-          >
-            Taught by {video.tutor.name}
-          </Link>
+          {video.tutor && (
+            <Link
+              href={`/tutors/${video.tutor.slug || video.tutor.id}`}
+              className="inline-flex items-center gap-2 text-sm font-bold text-primary hover:text-primary-dark"
+            >
+              Taught by {video.tutor.name}
+            </Link>
+          )}
         </div>
 
         <LogVisit videoId={video.id} />

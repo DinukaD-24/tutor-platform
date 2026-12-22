@@ -5,6 +5,7 @@ import { createClient } from "@/utils/supabase/client";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ShieldAlert, GraduationCap, School, ArrowRight, UserPlus } from "lucide-react";
+import { sanitizeRedirectPath } from "@/lib/sanitize";
 
 function LoginForm() {
     const supabase = createClient();
@@ -15,7 +16,10 @@ function LoginForm() {
     const [role, setRole] = useState(errorParam === "no_tutor_app" ? "tutor" : "student"); // "student" | "tutor"
     const [error, setError] = useState(errorParam || "");
     const [loading, setLoading] = useState(false);
-    const redirectParam = searchParams.get("redirect") || "/dashboard";
+    const redirectParam = sanitizeRedirectPath(
+        searchParams.get("redirect") || searchParams.get("next"),
+        "/dashboard"
+    );
 
     const handleGoogleLogin = async (selectedRole) => {
         setError("");
@@ -131,6 +135,13 @@ function LoginForm() {
                     </svg>
                     {role === "student" ? "Sign In with Google" : "Log In as Tutor with Google"}
                 </button>
+                <p className="text-center text-[11px] text-gray-500 leading-relaxed px-2">
+                    By signing in, you agree to our{" "}
+                    <Link href="/terms" className="text-primary font-semibold hover:underline">Terms</Link>{" "}
+                    and{" "}
+                    <Link href="/privacy" className="text-primary font-semibold hover:underline">Privacy Policy</Link>.
+                    Students under 18 should sign in with parent/guardian permission.
+                </p>
             </div>
 
             <div className="text-center text-xs text-gray-400">

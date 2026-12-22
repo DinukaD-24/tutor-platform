@@ -10,23 +10,68 @@ import ContactTutorButton from "./ContactTutorButton";
 export default function TutorContactChannels({ tutor }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [contactInfo, setContactInfo] = useState({
+    email: null,
+    phone: null,
+    location: tutor.location || null,
+  });
 
   useEffect(() => {
+    let active = true;
     const supabase = createClient();
-    supabase.auth.getUser().then(({ data }) => {
-      setUser(data?.user ?? null);
-      setLoading(false);
-    });
+
+    const loadContactDetails = async (authenticatedUser) => {
+      if (!authenticatedUser) {
+        if (active) {
+          setContactInfo({ email: null, phone: null, location: tutor.location || null });
+        }
+        return;
+      }
+      try {
+        const res = await fetch(`/api/tutor/${encodeURIComponent(tutor.id)}/contact-info`);
+        if (res.ok && active) {
+          const data = await res.json();
+          setContactInfo({
+            email: data.email || null,
+            phone: data.phone || null,
+            location: data.location || tutor.location || null,
+          });
+        }
+      } catch (err) {
+        console.error("Failed to fetch tutor contact details:", err);
+      }
+    };
+
+    supabase.auth
+      .getUser()
+      .then(({ data }) => {
+        if (!active) return;
+        const currentUser = data?.user ?? null;
+        setUser(currentUser);
+        setLoading(false);
+        loadContactDetails(currentUser);
+      })
+      .catch((err) => {
+        console.error("Auth check failed:", err);
+        if (active) {
+          setUser(null);
+          setLoading(false);
+        }
+      });
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
+      if (!active) return;
+      const sessionUser = session?.user ?? null;
+      setUser(sessionUser);
       setLoading(false);
+      loadContactDetails(sessionUser);
     });
 
     return () => {
+      active = false;
       subscription.unsubscribe();
     };
-  }, []);
+  }, [tutor.id, tutor.location]);
 
   const isAuthenticated = Boolean(user);
 
@@ -52,28 +97,28 @@ export default function TutorContactChannels({ tutor }) {
           </div>
         ) : isAuthenticated ? (
           <div className="space-y-2.5">
-            {tutor.email && (
+            {contactInfo.email && (
               <div className="flex items-center gap-2.5 text-sm text-gray-700">
                 <div className="w-7 h-7 rounded-xl bg-[#e6f7f2] border border-[#c2edd9] flex items-center justify-center shrink-0">
                   <Mail size={13} className="text-[#0b735c]" />
                 </div>
-                <span className="truncate text-xs font-semibold">{tutor.email}</span>
+                <span className="truncate text-xs font-semibold">{contactInfo.email}</span>
               </div>
             )}
-            {tutor.phone && (
+            {contactInfo.phone && (
               <div className="flex items-center gap-2.5 text-sm text-gray-700">
                 <div className="w-7 h-7 rounded-xl bg-[#e6f7f2] border border-[#c2edd9] flex items-center justify-center shrink-0">
                   <Phone size={13} className="text-[#0b735c]" />
                 </div>
-                <span className="text-xs font-semibold">{tutor.phone}</span>
+                <span className="text-xs font-semibold">{contactInfo.phone}</span>
               </div>
             )}
-            {tutor.location && (
+            {contactInfo.location && (
               <div className="flex items-center gap-2.5 text-sm text-gray-700">
                 <div className="w-7 h-7 rounded-xl bg-[#e6f7f2] border border-[#c2edd9] flex items-center justify-center shrink-0">
                   <MapPin size={13} className="text-[#0b735c]" />
                 </div>
-                <span className="text-xs font-semibold">{tutor.location}</span>
+                <span className="text-xs font-semibold">{contactInfo.location}</span>
               </div>
             )}
           </div>
@@ -110,7 +155,7 @@ export default function TutorContactChannels({ tutor }) {
 
         <FollowButton tutorId={tutor.id} />
         <ContactTutorButton
-          tutor={{ id: tutor.id, name: tutor.name, email: tutor.email }}
+          tutor={{ id: tutor.id, name: tutor.name }}
           isAuthenticated={isAuthenticated}
           currentUser={user}
         />

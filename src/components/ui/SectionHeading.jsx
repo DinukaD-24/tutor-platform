@@ -17,7 +17,6 @@ export default function SectionHeading({
 }) {
     const alignClass  = align === "left" ? "text-left" : "text-center mx-auto";
     const badgeColors = {
-        primary:   "text-primary bg-primary/10",
         primary: "text-primary bg-primary/10",
     };
 

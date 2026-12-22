@@ -1,6 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  compress: true, // enable gzip/brotli — critical for reducing 6.6MB uncompressed HTML
+  compress: true, // enable gzip/brotli — critical for reducing uncompressed HTML
   serverExternalPackages: ["@prisma/client", "pg", "@prisma/adapter-pg"],
   async redirects() {
     return [
@@ -17,6 +17,26 @@ const nextConfig = {
       { source: "/syllabus/foreign-languages", destination: "/syllabus/other/languages", permanent: true },
       { source: "/syllabus/it-software", destination: "/syllabus/other/it-tech", permanent: true },
       { source: "/syllabus/arts-music", destination: "/syllabus/other/arts-music", permanent: true },
+    ];
+  },
+  async headers() {
+    return [
+      {
+        source: "/(.*)",
+        headers: [
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=()",
+          },
+          {
+            key: "Strict-Transport-Security",
+            value: "max-age=63072000; includeSubDomains; preload",
+          },
+        ],
+      },
     ];
   },
 };

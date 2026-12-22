@@ -1,10 +1,20 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { resend } from "@/lib/resend";
+import { rateLimit } from "@/lib/rateLimit";
+import { escapeHtml } from "@/lib/sanitize";
 import { contactMessageSchema } from "@/lib/validations";
 
 export async function POST(request) {
   try {
+    const { limited, resetMs } = rateLimit(request, { limit: 5, windowMs: 300_000 });
+    if (limited) {
+      return NextResponse.json(
+        { error: "Too many messages sent. Please wait a few minutes before trying again." },
+        { status: 429, headers: { "Retry-After": String(Math.ceil(resetMs / 1000)) } }
+      );
+    }
+
     const body = await request.json();
     const validation = contactMessageSchema.safeParse(body);
 
@@ -27,11 +37,11 @@ export async function POST(request) {
         subject: `New Contact Form Message: ${subject}`,
         html: `
           <h2>New Contact Form Submission</h2>
-          <p><strong>Name:</strong> ${name}</p>
-          <p><strong>Email:</strong> ${email}</p>
-          <p><strong>Subject:</strong> ${subject}</p>
+          <p><strong>Name:</strong> ${escapeHtml(name)}</p>
+          <p><strong>Email:</strong> ${escapeHtml(email)}</p>
+          <p><strong>Subject:</strong> ${escapeHtml(subject)}</p>
           <p><strong>Message:</strong></p>
-          <p>${message.replace(/\n/g, "<br>")}</p>
+          <p>${escapeHtml(message).replace(/\n/g, "<br>")}</p>
         `,
       });
     } catch (emailError) {

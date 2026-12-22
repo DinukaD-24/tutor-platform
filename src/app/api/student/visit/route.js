@@ -15,6 +15,15 @@ export async function POST(request) {
       return NextResponse.json({ error: "Video ID is required" }, { status: 400 });
     }
 
+    // Do not create a Student record for registered tutors
+    const isTutorAccount = await prisma.tutor.findFirst({
+      where: { email: { equals: user.email, mode: "insensitive" } },
+      select: { id: true },
+    });
+    if (isTutorAccount) {
+      return NextResponse.json({ success: true, skipped: true });
+    }
+
     // Find or create the student
     let student = await prisma.student.findUnique({
       where: { email: user.email },

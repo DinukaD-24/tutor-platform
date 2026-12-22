@@ -78,8 +78,8 @@ export default function ExploreClient() {
         checkUser();
     }, [supabase]);
 
-    // Fetch Requests
-    const fetchRequests = async () => {
+    // Fetch Requests (supports AbortSignal to prevent stale search race conditions)
+    const fetchRequests = async (signal) => {
         setLoading(true);
         try {
             const params = new URLSearchParams();
@@ -87,20 +87,32 @@ export default function ExploreClient() {
             if (selectedMode !== "all") params.append("mode", selectedMode);
             if (searchQuery.trim()) params.append("search", searchQuery.trim());
 
-            const res = await fetch(`/api/requests?${params.toString()}`);
+            const res = await fetch(`/api/requests?${params.toString()}`, signal ? { signal } : undefined);
             if (res.ok) {
                 const data = await res.json();
                 setRequests(data);
             }
         } catch (err) {
-            console.error("Error fetching requests:", err);
+            if (err?.name !== "AbortError") {
+                console.error("Error fetching requests:", err);
+            }
         } finally {
-            setLoading(false);
+            if (!signal?.aborted) {
+                setLoading(false);
+            }
         }
     };
 
     useEffect(() => {
-        fetchRequests();
+        const controller = new AbortController();
+        const timer = setTimeout(() => {
+            fetchRequests(controller.signal);
+        }, searchQuery.trim() ? 300 : 0);
+
+        return () => {
+            clearTimeout(timer);
+            controller.abort();
+        };
     }, [selectedSyllabus, selectedMode, searchQuery]);
 
     // Handle Create Post

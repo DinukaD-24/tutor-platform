@@ -16,7 +16,6 @@ export default function PageHeader({
     description,
 }) {
     const badgeColors = {
-        primary:   "text-primary bg-primary/10",
         primary: "text-primary bg-primary/10",
     };
 

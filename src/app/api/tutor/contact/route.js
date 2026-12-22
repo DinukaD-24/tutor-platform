@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { resend } from "@/lib/resend";
 import { rateLimit } from "@/lib/rateLimit";
 import { createClient } from "@/utils/supabase/server";
+import { escapeHtml } from "@/lib/sanitize";
 
 export async function POST(request) {
   try {
@@ -90,6 +91,13 @@ export async function POST(request) {
       .filter(Boolean)
       .join(" → ");
 
+    const safeStudentName = escapeHtml(studentName.trim());
+    const safeWhatsapp = escapeHtml(whatsapp.trim());
+    const safePhone = phone ? escapeHtml(phone.trim()) : "";
+    const safeStudentEmail = studentEmail ? escapeHtml(studentEmail.trim()) : "";
+    const safeLookingFor = escapeHtml(lookingFor);
+    const safeMessage = message ? escapeHtml(message.trim()) : "";
+
     const emailHtml = `
       <div style="font-family: 'Helvetica Neue', Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #f9fafb; padding: 32px 24px;">
         <div style="background: white; border-radius: 16px; padding: 32px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); border: 1px solid #e5e7eb;">
@@ -111,34 +119,34 @@ export async function POST(request) {
             <table style="width: 100%; border-collapse: collapse;">
               <tr>
                 <td style="padding: 8px 0; font-size: 13px; font-weight: 700; color: #374151; width: 140px;">👤 Student Name</td>
-                <td style="padding: 8px 0; font-size: 13px; color: #111827; font-weight: 600;">${studentName}</td>
+                <td style="padding: 8px 0; font-size: 13px; color: #111827; font-weight: 600;">${safeStudentName}</td>
               </tr>
-              ${whatsapp ? `
+              ${safeWhatsapp ? `
               <tr>
                 <td style="padding: 8px 0; font-size: 13px; font-weight: 700; color: #374151;">📱 WhatsApp</td>
-                <td style="padding: 8px 0; font-size: 13px; color: #111827; font-weight: 600;">${whatsapp}</td>
+                <td style="padding: 8px 0; font-size: 13px; color: #111827; font-weight: 600;">${safeWhatsapp}</td>
               </tr>` : ""}
-              ${phone ? `
+              ${safePhone ? `
               <tr>
                 <td style="padding: 8px 0; font-size: 13px; font-weight: 700; color: #374151;">📞 Contact No.</td>
-                <td style="padding: 8px 0; font-size: 13px; color: #111827; font-weight: 600;">${phone}</td>
+                <td style="padding: 8px 0; font-size: 13px; color: #111827; font-weight: 600;">${safePhone}</td>
               </tr>` : ""}
-              ${studentEmail ? `
+              ${safeStudentEmail ? `
               <tr>
                 <td style="padding: 8px 0; font-size: 13px; font-weight: 700; color: #374151;">✉️ Email</td>
-                <td style="padding: 8px 0; font-size: 13px; color: #111827; font-weight: 600;">${studentEmail}</td>
+                <td style="padding: 8px 0; font-size: 13px; color: #111827; font-weight: 600;">${safeStudentEmail}</td>
               </tr>` : ""}
-              ${lookingFor ? `
+              ${safeLookingFor ? `
               <tr>
                 <td style="padding: 8px 0; font-size: 13px; font-weight: 700; color: #374151;">📘 Looking For</td>
-                <td style="padding: 8px 0; font-size: 13px; color: #0d8a6e; font-weight: 700;">${lookingFor}</td>
+                <td style="padding: 8px 0; font-size: 13px; color: #0d8a6e; font-weight: 700;">${safeLookingFor}</td>
               </tr>` : ""}
             </table>
 
-            ${message ? `
+            ${safeMessage ? `
             <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #d1fae5;">
               <p style="font-size: 12px; font-weight: 700; color: #374151; margin: 0 0 6px 0;">💬 Message</p>
-              <p style="font-size: 13px; color: #374151; margin: 0; line-height: 1.6; font-style: italic;">"${message}"</p>
+              <p style="font-size: 13px; color: #374151; margin: 0; line-height: 1.6; font-style: italic;">"${safeMessage}"</p>
             </div>` : ""}
           </div>
 
@@ -154,8 +162,8 @@ export async function POST(request) {
       </div>
     `;
 
-    // Send email to tutor (or fallback email if present)
-    const recipientEmail = tutorEmail || targetTutor.email;
+    // Always resolve recipient strictly from the database record (never trust client-supplied tutorEmail)
+    const recipientEmail = targetTutor.email;
     if (recipientEmail && resend) {
       try {
         const emailRes = await resend.emails.send({
@@ -186,7 +194,7 @@ export async function POST(request) {
   } catch (error) {
     console.error("Tutor contact request error:", error);
     return NextResponse.json(
-      { error: error?.message || "Something went wrong. Please try again." },
+      { error: "Something went wrong. Please try again." },
       { status: 500 }
     );
   }

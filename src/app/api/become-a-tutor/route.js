@@ -1,10 +1,20 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { resend } from "@/lib/resend";
+import { rateLimit } from "@/lib/rateLimit";
+import { escapeHtml } from "@/lib/sanitize";
 import { tutorApplicationSchema } from "@/lib/validations";
 
 export async function POST(request) {
   try {
+    const { limited, resetMs } = rateLimit(request, { limit: 5, windowMs: 300_000 });
+    if (limited) {
+      return NextResponse.json(
+        { error: "Too many applications submitted. Please wait a few minutes before trying again." },
+        { status: 429, headers: { "Retry-After": String(Math.ceil(resetMs / 1000)) } }
+      );
+    }
+
     const rawBody = await request.json();
     
     // Normalize array inputs if present
@@ -55,20 +65,20 @@ export async function POST(request) {
         subject: `New Tutor Application: ${saved.name}`,
         html: `
           <h2>New Tutor Application Received</h2>
-          <p><strong>Name:</strong> ${saved.name}</p>
-          <p><strong>Email:</strong> ${saved.email}</p>
-          <p><strong>Phone:</strong> ${saved.phone || "Not provided"}</p>
-          <p><strong>Tutor Type:</strong> ${saved.tutorType || "Private Tutor"}</p>
-          <p><strong>Location:</strong> ${saved.location || "Not provided"}</p>
+          <p><strong>Name:</strong> ${escapeHtml(saved.name)}</p>
+          <p><strong>Email:</strong> ${escapeHtml(saved.email)}</p>
+          <p><strong>Phone:</strong> ${escapeHtml(saved.phone || "Not provided")}</p>
+          <p><strong>Tutor Type:</strong> ${escapeHtml(saved.tutorType || "Private Tutor")}</p>
+          <p><strong>Location:</strong> ${escapeHtml(saved.location || "Not provided")}</p>
           <p><strong>Class Format:</strong> ${saved.onlineAvailable ? "Online" : ""} ${saved.physicalAvailable ? "Physical" : ""}</p>
-          <p><strong>University:</strong> ${saved.university || "Not provided"}</p>
-          <p><strong>Subjects:</strong> ${saved.subjects}</p>
-          <p><strong>Syllabuses:</strong> ${saved.syllabuses}</p>
-          <p><strong>Grades / Levels:</strong> ${saved.grades || "Not specified"}</p>
-          <p><strong>Mediums:</strong> ${saved.mediums}</p>
-          <p><strong>Experience:</strong> ${saved.experience || "Not provided"}</p>
+          <p><strong>University:</strong> ${escapeHtml(saved.university || "Not provided")}</p>
+          <p><strong>Subjects:</strong> ${escapeHtml(saved.subjects)}</p>
+          <p><strong>Syllabuses:</strong> ${escapeHtml(saved.syllabuses)}</p>
+          <p><strong>Grades / Levels:</strong> ${escapeHtml(saved.grades || "Not specified")}</p>
+          <p><strong>Mediums:</strong> ${escapeHtml(saved.mediums)}</p>
+          <p><strong>Experience:</strong> ${escapeHtml(saved.experience || "Not provided")}</p>
           <p><strong>Bio:</strong></p>
-          <p>${saved.bio.replace(/\n/g, "<br>")}</p>
+          <p>${escapeHtml(saved.bio).replace(/\n/g, "<br>")}</p>
         `,
       }),
       resend.emails.send({
@@ -76,7 +86,7 @@ export async function POST(request) {
         to: saved.email,
         subject: "We've received your tutor application — TutorHub.LK",
         html: `
-          <h2>Thanks for applying, ${saved.name}!</h2>
+          <h2>Thanks for applying, ${escapeHtml(saved.name)}!</h2>
           <p>We've received your tutor application and our team will review it shortly.</p>
           <p>You'll get another email as soon as a decision is made.</p>
           <p>— The TutorHub.LK Team</p>
@@ -97,7 +107,7 @@ export async function POST(request) {
   } catch (error) {
     console.error("Tutor application error:", error);
     return NextResponse.json(
-      { error: error?.message || "Failed to save tutor application. Please try again." },
+      { error: "Failed to save tutor application. Please try again." },
       { status: 500 }
     );
   }
