@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 import PlatformReviewCard from "@/components/dashboard/PlatformReviewCard";
+import DeleteAccountRequestButton from "@/components/dashboard/DeleteAccountRequestButton";
 import MatchingRequestsBanner from "@/components/dashboard/MatchingRequestsBanner";
 import { CANONICAL_SYLLABUSES, SYLLABUS_GRADES_MAP, getGradesForSyllabuses } from "@/constants/curriculum";
 import {
@@ -1345,6 +1346,8 @@ export default function DashboardClient({ tutor: initialTutor }) {
                         {activeTab === "Share Feedback" && (
                             <PlatformReviewCard />
                         )}
+
+                        <DeleteAccountRequestButton />
 
                     </div>
                 </div>

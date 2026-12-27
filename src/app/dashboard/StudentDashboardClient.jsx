@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
+import DeleteAccountRequestButton from "@/components/dashboard/DeleteAccountRequestButton";
 import {
     LayoutDashboard, BookOpen, Users, Star,
     Play, UserCheck, LogOut, GraduationCap
@@ -286,6 +287,8 @@ export default function StudentDashboardClient({ student }) {
                                 </div>
                             </div>
                         )}
+
+                        <DeleteAccountRequestButton />
 
                     </div>
                 </div>
