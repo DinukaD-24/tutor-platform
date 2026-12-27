@@ -5,6 +5,16 @@ import { createClient } from "@/utils/supabase/server";
 import { rateLimit } from "@/lib/rateLimit";
 import { escapeHtml } from "@/lib/sanitize";
 
+const ALLOWED_REASONS = [
+  "I already found a tutor / finished my exams",
+  "Couldn't find a tutor for my subject or syllabus",
+  "I'm no longer teaching / taking new students",
+  "Not getting enough student enquiries",
+  "Privacy or data concerns",
+  "Created a duplicate account / wrong email",
+  "Other",
+];
+
 export async function POST(request) {
   try {
     const { limited, resetMs } = rateLimit(request, { limit: 3, windowMs: 300_000 });
@@ -25,17 +35,48 @@ export async function POST(request) {
       );
     }
 
+    let body = {};
+    try {
+      body = await request.json();
+    } catch {
+      // Allow empty body fallback
+    }
+
+    const rawReason = typeof body?.reason === "string" ? body.reason.trim() : "";
+    const rawDetails = typeof body?.details === "string" ? body.details.trim().slice(0, 1000) : "";
+
+    if (!rawReason) {
+      return NextResponse.json(
+        { error: "Please select a reason for deleting your account." },
+        { status: 400 }
+      );
+    }
+
+    const reason = ALLOWED_REASONS.includes(rawReason) ? rawReason : "Other";
+    if (reason === "Other" && rawDetails.length < 3) {
+      return NextResponse.json(
+        { error: "Please specify your reason in the text box." },
+        { status: 400 }
+      );
+    }
+
     const name =
       user.user_metadata?.full_name ||
       user.user_metadata?.name ||
       user.email.split("@")[0];
+
+    const structuredMessage = JSON.stringify({
+      uid: user.id,
+      reason,
+      details: rawDetails || null,
+    });
 
     await prisma.contactMessage.create({
       data: {
         name,
         email: user.email,
         subject: "[DATA DELETION REQUEST]",
-        message: `User ${user.email} (Supabase UID: ${user.id}) requested full account and personal data erasure under PDPA.`,
+        message: structuredMessage,
       },
     });
 
@@ -49,7 +90,9 @@ export async function POST(request) {
           <p><strong>Email:</strong> ${escapeHtml(user.email)}</p>
           <p><strong>Name:</strong> ${escapeHtml(name)}</p>
           <p><strong>Supabase User ID:</strong> ${escapeHtml(user.id)}</p>
-          <p>Please erase this user's records across Prisma tables and Supabase Auth within 14 business days and confirm via email.</p>
+          <p><strong>Reason:</strong> ${escapeHtml(reason)}</p>
+          ${rawDetails ? `<p><strong>Additional Details:</strong><br/>${escapeHtml(rawDetails).replace(/\n/g, "<br>")}</p>` : ""}
+          <p>Review and manage this request in the Admin Console under <strong>Deletion Requests</strong>, and erase the user's records across Prisma and Supabase Auth within 14 business days.</p>
         `,
       });
     } catch (emailErr) {
