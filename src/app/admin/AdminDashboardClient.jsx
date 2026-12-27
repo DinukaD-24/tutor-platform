@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 import AdminPlatformReviewsTab from "@/components/admin/AdminPlatformReviewsTab";
+import AdminDeletionRequestsTab from "@/components/admin/AdminDeletionRequestsTab";
 import {
     Database, Inbox, Check, X, Plus, Trash2, Edit2,
     RefreshCw, LogOut, ShieldCheck, Info, Mail, AlertTriangle, ArrowRight, AlertCircle, MessageSquareQuote
@@ -588,6 +589,17 @@ const MODEL_DEFAULT_TEMPLATES = {
                         <MessageSquareQuote size={16} />
                         Platform Reviews
                     </button>
+                    <button
+                        onClick={() => setActiveTab("deletions")}
+                        className={`px-5 py-3 text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-2 ${
+                            activeTab === "deletions"
+                                ? "border-red-600 text-red-600"
+                                : "border-transparent text-gray-400 hover:text-dark"
+                        }`}
+                    >
+                        <Trash2 size={16} />
+                        Deletion Requests
+                    </button>
                 </div>
 
                 {/* Tab content */}
@@ -722,6 +734,8 @@ const MODEL_DEFAULT_TEMPLATES = {
                     </div>
                 ) : activeTab === "reviews" ? (
                     <AdminPlatformReviewsTab />
+                ) : activeTab === "deletions" ? (
+                    <AdminDeletionRequestsTab />
                 ) : (
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                         {/* Sidebar selector */}
