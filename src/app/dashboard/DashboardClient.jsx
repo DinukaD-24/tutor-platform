@@ -1347,7 +1347,7 @@ export default function DashboardClient({ tutor: initialTutor }) {
                             <PlatformReviewCard />
                         )}
 
-                        <DeleteAccountRequestButton />
+                        <DeleteAccountRequestButton role="tutor" />
 
                     </div>
                 </div>

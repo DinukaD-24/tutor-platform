@@ -7,8 +7,9 @@ import { escapeHtml } from "@/lib/sanitize";
 
 const ALLOWED_REASONS = [
   "I already found a tutor / finished my exams",
+  "Couldn't find a tutor for my subject or syllabus",
   "I'm no longer teaching / taking new students",
-  "Not getting enough enquiries or responses",
+  "Not getting enough student enquiries",
   "Privacy or data concerns",
   "Created a duplicate account / wrong email",
   "Other",

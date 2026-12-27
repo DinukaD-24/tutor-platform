@@ -288,7 +288,7 @@ export default function StudentDashboardClient({ student }) {
                             </div>
                         )}
 
-                        <DeleteAccountRequestButton />
+                        <DeleteAccountRequestButton role="student" />
 
                     </div>
                 </div>

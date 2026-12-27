@@ -4,16 +4,24 @@ import { useState } from "react";
 import Link from "next/link";
 import { Trash2, CheckCircle2, AlertCircle, X } from "lucide-react";
 
-const DELETION_REASONS = [
+const STUDENT_REASONS = [
     "I already found a tutor / finished my exams",
-    "I'm no longer teaching / taking new students",
-    "Not getting enough enquiries or responses",
+    "Couldn't find a tutor for my subject or syllabus",
     "Privacy or data concerns",
     "Created a duplicate account / wrong email",
     "Other",
 ];
 
-export default function DeleteAccountRequestButton() {
+const TUTOR_REASONS = [
+    "I'm no longer teaching / taking new students",
+    "Not getting enough student enquiries",
+    "Privacy or data concerns",
+    "Created a duplicate account / wrong email",
+    "Other",
+];
+
+export default function DeleteAccountRequestButton({ role = "student" }) {
+    const reasons = role === "tutor" ? TUTOR_REASONS : STUDENT_REASONS;
     const [open, setOpen] = useState(false);
     const [reason, setReason] = useState("");
     const [details, setDetails] = useState("");
@@ -126,7 +134,7 @@ export default function DeleteAccountRequestButton() {
                                     Why are you leaving? *
                                 </label>
                                 <div className="space-y-2">
-                                    {DELETION_REASONS.map((opt) => (
+                                    {reasons.map((opt) => (
                                         <label
                                             key={opt}
                                             className={`flex items-center gap-2.5 p-2.5 rounded-xl border text-xs font-semibold cursor-pointer transition-all ${
