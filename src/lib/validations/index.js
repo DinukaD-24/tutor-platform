@@ -1,25 +1,62 @@
 import { z } from "zod";
 
+const safeImageSchema = z
+  .string()
+  .max(2_000_000, "Image payload is too large")
+  .refine(
+    (val) =>
+      val === "" ||
+      val.startsWith("https://") ||
+      /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(val),
+    { message: "Image must be a valid HTTPS URL or JPEG/PNG/WebP image." }
+  )
+  .optional()
+  .nullable();
+
 /**
  * Validation schema for Tutor Applications (become-a-tutor)
  */
 export const tutorApplicationSchema = z.object({
   name: z.string().min(2, "Full name must be at least 2 characters long").max(100),
   email: z.string().email("Invalid email address"),
-  phone: z.string().optional().nullable(),
-  university: z.string().optional().nullable(),
-  tutorType: z.string().optional().default("Private Tutor"),
-  subjects: z.string().min(2, "Subjects taught are required"),
-  syllabuses: z.string().min(2, "Syllabuses taught are required"),
-  grades: z.string().optional().default(""),
-  mediums: z.string().optional().default("English, Sinhala"),
-  location: z.string().optional().nullable(),
+  phone: z.string().max(30).optional().nullable(),
+  university: z.string().max(150).optional().nullable(),
+  tutorType: z.string().max(60).optional().default("Private Tutor"),
+  subjects: z.string().min(2, "Subjects taught are required").max(500),
+  syllabuses: z.string().min(2, "Syllabuses taught are required").max(500),
+  grades: z.string().max(500).optional().default(""),
+  mediums: z.string().max(200).optional().default("English, Sinhala"),
+  location: z.string().max(150).optional().nullable(),
   onlineAvailable: z.boolean().optional().default(true),
   physicalAvailable: z.boolean().optional().default(false),
-  experience: z.string().optional().nullable(),
-  bio: z.string().min(10, "Bio description must be at least 10 characters"),
-  image: z.string().url("Invalid image URL").optional().or(z.literal("")).nullable(),
-  teachingStyle: z.string().optional().nullable(),
+  experience: z.string().max(100).optional().nullable(),
+  bio: z.string().min(10, "Bio description must be at least 10 characters").max(5000),
+  image: safeImageSchema,
+  teachingStyle: z.string().max(2000).optional().nullable(),
+});
+
+/**
+ * Validation schema for Tutor Profile self-service updates
+ */
+export const tutorProfileUpdateSchema = z.object({
+  name: z.string().min(2).max(100).optional(),
+  phone: z.string().max(30).optional().nullable(),
+  university: z.string().max(150).optional().nullable(),
+  subject: z.string().max(150).optional(),
+  tutorType: z.string().max(60).optional(),
+  experience: z.string().max(100).optional().nullable(),
+  bio: z.string().max(5000).optional(),
+  teachingStyle: z.string().max(2000).optional().nullable(),
+  price: z.string().max(80).optional().nullable(),
+  onlineAvailable: z.boolean().optional(),
+  physicalAvailable: z.boolean().optional(),
+  location: z.string().max(150).optional().nullable(),
+  languages: z.array(z.string().max(50)).max(10).optional(),
+  syllabuses: z.array(z.string().max(100)).max(15).optional(),
+  grades: z.array(z.string().max(80)).max(15).optional(),
+  specializations: z.array(z.string().max(100)).max(20).optional(),
+  qualifications: z.array(z.string().max(250)).max(20).optional(),
+  image: safeImageSchema,
 });
 
 /**

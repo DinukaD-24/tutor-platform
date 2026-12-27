@@ -135,7 +135,7 @@ export default async function TutorProfilePage({ params }) {
                                         alt={tutor.name}
                                         width={208}
                                         height={280}
-                                        priority="true"
+                                        fetchPriority="high"
                                         className="w-full h-full object-cover object-top"
                                         style={{ maskImage: "linear-gradient(to right, black 80%, transparent 100%)" }}
                                     />
@@ -512,8 +512,8 @@ export default async function TutorProfilePage({ params }) {
                                 </div>
                             </div>
 
-                            {/* Contact Channels & CTAs */}
-                            <TutorContactChannels tutor={tutor} />
+                            {/* Contact Channels & CTAs (omit email/phone from public RSC props) */}
+                            <TutorContactChannels tutor={{ id: tutor.id, name: tutor.name, location: tutor.location }} />
                         </div>
                     </div>
 

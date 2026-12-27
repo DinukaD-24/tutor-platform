@@ -132,28 +132,39 @@ export async function GET(request) {
 
     const skip = (page - 1) * PAGE_SIZE;
 
-    const [tutors, total] = await Promise.all([
-      prisma.tutor.findMany({
-        where,
-        skip,
-        take: PAGE_SIZE,
-        orderBy: [{ rating: "desc" }, { reviewsCount: "desc" }],
-        // Do NOT include reviews — we only need the count which is stored on the tutor
-      }),
-      prisma.tutor.count({ where }),
-    ]);
+    let finalTutors;
+    let total;
 
-    // Filter by maxPrice in JS (price is stored as a string like "Rs. 1500/hr")
-    const priceFiltered = maxPrice < 99999
-      ? tutors.filter((t) => {
-          const num = parseInt((t.price || "0").replace(/[^0-9]/g, "")) || 0;
-          return num === 0 || num <= maxPrice;
-        })
-      : tutors;
+    if (maxPrice < 99999) {
+      // Price is stored as a free-form string (e.g. "Rs. 1500/hr"); filter before paginating so counts stay accurate
+      const allMatching = await prisma.tutor.findMany({
+        where,
+        orderBy: [{ rating: "desc" }, { reviewsCount: "desc" }],
+      });
+      const priceFiltered = allMatching.filter((t) => {
+        const num = parseInt((t.price || "0").replace(/[^0-9]/g, ""), 10) || 0;
+        return num === 0 || num <= maxPrice;
+      });
+      total = priceFiltered.length;
+      finalTutors = priceFiltered.slice(skip, skip + PAGE_SIZE);
+    } else {
+      const [tutors, count] = await Promise.all([
+        prisma.tutor.findMany({
+          where,
+          skip,
+          take: PAGE_SIZE,
+          orderBy: [{ rating: "desc" }, { reviewsCount: "desc" }],
+          // Do NOT include reviews — we only need the count which is stored on the tutor
+        }),
+        prisma.tutor.count({ where }),
+      ]);
+      finalTutors = tutors;
+      total = count;
+    }
 
     return NextResponse.json(
       {
-        tutors: priceFiltered.map(serializeTutor),
+        tutors: finalTutors.map(serializeTutor),
         total,
         page,
         pageSize: PAGE_SIZE,

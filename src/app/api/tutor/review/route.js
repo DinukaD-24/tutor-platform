@@ -1,9 +1,18 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireStudent } from "@/lib/auth";
+import { rateLimit } from "@/lib/rateLimit";
 
 export async function POST(request) {
   try {
+    const { limited, resetMs } = rateLimit(request, { limit: 5, windowMs: 300_000 });
+    if (limited) {
+      return NextResponse.json(
+        { error: "Too many reviews submitted. Please wait a few minutes." },
+        { status: 429, headers: { "Retry-After": String(Math.ceil(resetMs / 1000)) } }
+      );
+    }
+
     // Require any authenticated user — prevents anonymous spam reviews
     const auth = await requireStudent();
     if (!auth.authorized) {
@@ -55,32 +64,35 @@ export async function POST(request) {
       );
     }
 
-    // Create the review
-    const review = await prisma.review.create({
-      data: {
-        student: studentName.trim(),
-        rating: ratingNum,
-        comment: comment?.trim() || null,
-        date: new Date(),
-        tutorId,
-      },
-    });
+    // Create the review and recalculate tutor rating atomically
+    const review = await prisma.$transaction(async (tx) => {
+      const created = await tx.review.create({
+        data: {
+          student: studentName.trim(),
+          rating: ratingNum,
+          comment: comment?.trim() || null,
+          date: new Date(),
+          tutorId,
+        },
+      });
 
-    // Recalculate tutor's average rating and reviewsCount
-    const allReviews = await prisma.review.findMany({
-      where: { tutorId },
-      select: { rating: true },
-    });
+      const allReviews = await tx.review.findMany({
+        where: { tutorId },
+        select: { rating: true },
+      });
 
-    const newCount = allReviews.length;
-    const newAvg = allReviews.reduce((sum, r) => sum + r.rating, 0) / newCount;
+      const newCount = allReviews.length;
+      const newAvg = allReviews.reduce((sum, r) => sum + r.rating, 0) / newCount;
 
-    await prisma.tutor.update({
-      where: { id: tutorId },
-      data: {
-        rating: parseFloat(newAvg.toFixed(2)),
-        reviewsCount: newCount,
-      },
+      await tx.tutor.update({
+        where: { id: tutorId },
+        data: {
+          rating: parseFloat(newAvg.toFixed(2)),
+          reviewsCount: newCount,
+        },
+      });
+
+      return created;
     });
 
     return NextResponse.json({ success: true, review }, { status: 201 });

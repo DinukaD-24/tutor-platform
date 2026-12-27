@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireTutor } from "@/lib/auth";
+import { tutorProfileUpdateSchema } from "@/lib/validations";
 
 export const dynamic = "force-dynamic";
 
@@ -52,7 +53,13 @@ export async function PUT(request) {
     }
 
 
-    const body = await request.json();
+    const rawBody = await request.json();
+    const validation = tutorProfileUpdateSchema.safeParse(rawBody);
+    if (!validation.success) {
+      const errorMessage = validation.error.issues.map((i) => i.message).join(". ");
+      return NextResponse.json({ error: errorMessage }, { status: 400 });
+    }
+
     const {
       name,
       phone,
@@ -72,7 +79,7 @@ export async function PUT(request) {
       specializations,
       qualifications,
       image
-    } = body;
+    } = validation.data;
 
     const updated = await prisma.tutor.update({
       where: { id: tutor.id },

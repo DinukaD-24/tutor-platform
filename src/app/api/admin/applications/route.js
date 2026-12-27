@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
 import { resend } from "@/lib/resend";
-import { tutorHubEmailTemplate } from "@/lib/emailTemplate";
 import { normalizeTutorCurriculum } from "@/constants/curriculum";
+import { escapeHtml } from "@/lib/sanitize";
 
 export const dynamic = "force-dynamic";
 
@@ -72,6 +72,9 @@ export async function POST(request) {
     }
 
     if (action === "approve") {
+      if (application.status === "approved") {
+        return NextResponse.json({ error: "Application is already approved." }, { status: 409 });
+      }
       // Generate a unique slug
       let baseSlug = application.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
       let slug = baseSlug;
@@ -152,7 +155,7 @@ export async function POST(request) {
           to: application.email,
           subject: "You've been approved as a tutor on TutorHub.LK!",
           html: `
-            <h2>Congratulations, ${application.name}!</h2>
+            <h2>Congratulations, ${escapeHtml(application.name)}!</h2>
             <p>Your tutor application has been approved. Your profile is now live on TutorHub.LK.</p>
             <p>Log in to your dashboard at <a href="https://www.tutorhub.lk/login" style="color: #218396; font-weight: bold;">tutorhub.lk/login</a> to complete your profile, set pricing & location, and start uploading sample video lessons.</p>
             
@@ -206,7 +209,7 @@ export async function POST(request) {
           to: application.email,
           subject: "Update on your TutorHub.LK application",
           html: `
-            <h2>Hello ${application.name},</h2>
+            <h2>Hello ${escapeHtml(application.name)},</h2>
             ${messageBody}
             <br>
             <p>— The TutorHub.LK Team</p>

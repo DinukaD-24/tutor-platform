@@ -2,9 +2,19 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { resend } from "@/lib/resend";
 import { requireTutor } from "@/lib/auth";
+import { rateLimit } from "@/lib/rateLimit";
+import { escapeHtml } from "@/lib/sanitize";
 
 export async function POST(request) {
     try {
+        const { limited, resetMs } = rateLimit(request, { limit: 10, windowMs: 300_000 });
+        if (limited) {
+            return NextResponse.json(
+                { error: "Too many offers sent. Please wait a few minutes." },
+                { status: 429, headers: { "Retry-After": String(Math.ceil(resetMs / 1000)) } }
+            );
+        }
+
         const auth = await requireTutor();
         if (!auth.authorized) {
             return NextResponse.json(
@@ -76,7 +86,7 @@ export async function POST(request) {
                         🎓 A verified tutor responded to your request!
                     </h2>
                     <p style="color: #6b7280; font-size: 14px; margin: 0 0 24px 0;">
-                        Hello ${tuitionReq.studentName}, verified educator <strong>${tutor.name}</strong> saw your tuition request for <strong>${tuitionReq.subject} (${tuitionReq.syllabus})</strong> on TutorHub.LK and sent you an offer message:
+                        Hello ${escapeHtml(tuitionReq.studentName)}, verified educator <strong>${escapeHtml(tutor.name)}</strong> saw your tuition request for <strong>${escapeHtml(tuitionReq.subject)} (${escapeHtml(tuitionReq.syllabus)})</strong> on TutorHub.LK and sent you an offer message:
                     </p>
 
                     <!-- Tutor Profile Summary Card -->
@@ -84,40 +94,40 @@ export async function POST(request) {
                         <table style="width: 100%; border-collapse: collapse;">
                             <tr>
                                 <td style="padding: 6px 0; font-size: 13px; font-weight: 700; color: #374151; width: 140px;">👨‍🏫 Tutor Name</td>
-                                <td style="padding: 6px 0; font-size: 13px; color: #111827; font-weight: 700;">${tutor.name}</td>
+                                <td style="padding: 6px 0; font-size: 13px; color: #111827; font-weight: 700;">${escapeHtml(tutor.name)}</td>
                             </tr>
                             <tr>
                                 <td style="padding: 6px 0; font-size: 13px; font-weight: 700; color: #374151;">🎓 Qualification / Uni</td>
-                                <td style="padding: 6px 0; font-size: 13px; color: #111827; font-weight: 600;">${tutor.university || "Verified Tutor"}</td>
+                                <td style="padding: 6px 0; font-size: 13px; color: #111827; font-weight: 600;">${escapeHtml(tutor.university || "Verified Tutor")}</td>
                             </tr>
                             <tr>
                                 <td style="padding: 6px 0; font-size: 13px; font-weight: 700; color: #374151;">📘 Main Subject</td>
-                                <td style="padding: 6px 0; font-size: 13px; color: #0d8a6e; font-weight: 700;">${tutor.subject}</td>
+                                <td style="padding: 6px 0; font-size: 13px; color: #0d8a6e; font-weight: 700;">${escapeHtml(tutor.subject)}</td>
                             </tr>
                             ${tutor.phone ? `
                             <tr>
                                 <td style="padding: 6px 0; font-size: 13px; font-weight: 700; color: #374151;">📞 Direct Phone</td>
-                                <td style="padding: 6px 0; font-size: 13px; color: #111827; font-weight: 600;">${tutor.phone}</td>
+                                <td style="padding: 6px 0; font-size: 13px; color: #111827; font-weight: 600;">${escapeHtml(tutor.phone)}</td>
                             </tr>` : ""}
                             <tr>
                                 <td style="padding: 6px 0; font-size: 13px; font-weight: 700; color: #374151;">✉️ Tutor Email</td>
-                                <td style="padding: 6px 0; font-size: 13px; color: #0d8a6e; font-weight: 600;">${tutor.email}</td>
+                                <td style="padding: 6px 0; font-size: 13px; color: #0d8a6e; font-weight: 600;">${escapeHtml(tutor.email)}</td>
                             </tr>
                         </table>
 
                         <div style="margin-top: 14px; padding-top: 14px; border-top: 1px solid #d1fae5;">
-                            <p style="font-size: 12px; font-weight: 700; color: #374151; margin: 0 0 6px 0;">💬 Message from ${tutor.name}:</p>
-                            <p style="font-size: 13px; color: #1f2937; margin: 0; line-height: 1.6; white-space: pre-line; font-style: italic;">"${message.trim()}"</p>
+                            <p style="font-size: 12px; font-weight: 700; color: #374151; margin: 0 0 6px 0;">💬 Message from ${escapeHtml(tutor.name)}:</p>
+                            <p style="font-size: 13px; color: #1f2937; margin: 0; line-height: 1.6; white-space: pre-line; font-style: italic;">"${escapeHtml(message.trim())}"</p>
                         </div>
                     </div>
 
-                    <a href="https://tutorhub.lk/tutors/${tutor.id}" style="display: block; text-align: center; background: #0d8a6e; color: white; text-decoration: none; padding: 14px 24px; border-radius: 10px; font-weight: 700; font-size: 14px; margin-bottom: 20px;">
-                        View ${tutor.name}'s Profile & Lessons →
+                    <a href="https://tutorhub.lk/tutors/${encodeURIComponent(tutor.id)}" style="display: block; text-align: center; background: #0d8a6e; color: white; text-decoration: none; padding: 14px 24px; border-radius: 10px; font-weight: 700; font-size: 14px; margin-bottom: 20px;">
+                        View ${escapeHtml(tutor.name)}'s Profile & Lessons →
                     </a>
 
                     <p style="font-size: 11px; color: #9ca3af; text-align: center; margin: 0;">
                         You received this message because you posted a tuition request on TutorHub.LK.<br/>
-                        Reply directly to <strong>${tutor.email}</strong> to organize your lessons.
+                        Reply directly to <strong>${escapeHtml(tutor.email)}</strong> to organize your lessons.
                     </p>
                 </div>
             </div>
@@ -151,7 +161,7 @@ export async function POST(request) {
     } catch (error) {
         console.error("Tuition request contact POST error:", error);
         return NextResponse.json(
-            { error: error?.message || "Failed to send contact message." },
+            { error: "Failed to send contact message." },
             { status: 500 }
         );
     }

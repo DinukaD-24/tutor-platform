@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
+import Link from "next/link";
 import { Award, ShieldCheck, Zap, Send, CheckCircle, Users, BookOpen, TrendingUp, MapPin, Globe } from "lucide-react";
 import { CANONICAL_SYLLABUSES, SYLLABUS_GRADES_MAP, getGradesForSyllabuses } from "@/constants/curriculum";
 
@@ -61,12 +62,6 @@ const benefits = [
     },
 ];
 
-const stats = [
-    { value: "50+",    label: "Tutors Onboarded" },
-    { value: "1,000+", label: "Active Students"  },
-    { value: "4.9",    label: "Avg. Tutor Rating" },
-];
-
 const presetSyllabuses = CANONICAL_SYLLABUSES;
 
 export default function BecomeATutorPage() {
@@ -76,7 +71,7 @@ export default function BecomeATutorPage() {
 
     useEffect(() => {
         fetch("/api/stats")
-            .then(res => res.json())
+            .then(res => (res.ok ? res.json() : null))
             .then(data => {
                 if (data?.formatted) {
                     setLiveStats({
@@ -897,6 +892,20 @@ export default function BecomeATutorPage() {
                                         </p>
                                     )}
 
+                                    <label className="flex items-start gap-2.5 text-xs text-gray-600 cursor-pointer pt-1">
+                                        <input
+                                            type="checkbox"
+                                            required
+                                            className="mt-0.5 w-4 h-4 rounded text-primary border-gray-300 shrink-0"
+                                        />
+                                        <span>
+                                            I confirm the information provided is accurate and I consent to TutorHub.LK processing my application data in accordance with the{" "}
+                                            <Link href="/privacy" target="_blank" className="text-primary font-semibold hover:underline">Privacy Policy</Link>{" "}
+                                            and{" "}
+                                            <Link href="/terms" target="_blank" className="text-primary font-semibold hover:underline">Terms of Service</Link>.
+                                        </span>
+                                    </label>
+
                                     <button
                                         type="submit"
                                         disabled={loading}
@@ -906,8 +915,8 @@ export default function BecomeATutorPage() {
                                         {loading ? "Submitting..." : "Submit Application"}
                                     </button>
                                     
-                                    <p className="text-[10px] text-gray-400 text-center">
-                                        By submitting, you agree to be contacted by the TutorHub team.
+                                    <p className="text-[11px] text-gray-500 text-center">
+                                        You can request edits or deletion of your application data anytime via tutorhubadmin@gmail.com.
                                     </p>
                                 </form>
                             )}
