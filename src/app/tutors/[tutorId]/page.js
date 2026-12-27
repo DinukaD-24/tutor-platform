@@ -114,7 +114,18 @@ export default async function TutorProfilePage({ params }) {
                     <div className="lg:col-span-8 space-y-5">
 
                         {/* ── HERO BANNER ── */}
-                        <div className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-dark via-[#123347] to-[#0f3f4a] min-h-[240px] sm:min-h-[270px] shadow-md border border-dark/20">
+                        <div className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-[#063d34] via-[#074a3f] to-[#032924] min-h-[240px] sm:min-h-[280px] shadow-xl border border-teal-900/30">
+                            {/* Ambient glow */}
+                            <div className="absolute top-0 right-0 w-72 h-72 bg-[#14e1be]/10 rounded-full blur-3xl pointer-events-none" />
+                            <div className="absolute bottom-0 left-1/2 w-64 h-64 bg-teal-800/20 rounded-full blur-3xl pointer-events-none" />
+
+                            {/* Dot pattern overlay */}
+                            <div className="absolute inset-0 bg-[radial-gradient(circle,rgba(20,225,190,0.07)_1px,transparent_1px)] [background-size:18px_18px] opacity-60 pointer-events-none" />
+
+                            {/* X icon top-left */}
+                            <div className="absolute top-4 left-4 w-7 h-7 rounded-full bg-white/10 border border-white/20 flex items-center justify-center z-10">
+                                <X size={13} className="text-white/60" />
+                            </div>
 
                             {/* Tutor Photo */}
                             <div className="absolute bottom-0 left-0 w-40 sm:w-52 h-full flex items-end">
@@ -198,6 +209,12 @@ export default async function TutorProfilePage({ params }) {
                                         )}
                                     </div>
                                 )}
+
+                                {/* VERIFIED badge bottom-left absolute */}
+                                <div className="absolute bottom-4 left-5 flex items-center gap-1 bg-white/10 border border-[#2eedc4]/30 backdrop-blur-sm rounded-xl px-2.5 py-1">
+                                    <ShieldCheck size={11} className="text-[#2eedc4]" />
+                                    <span className="text-[9px] font-black uppercase tracking-wide text-[#2eedc4]">Verified Profile</span>
+                                </div>
                             </div>
                         </div>
 

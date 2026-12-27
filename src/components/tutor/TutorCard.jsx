@@ -2,12 +2,7 @@ import Link from "next/link";
 import { BookOpen, Award, ArrowRight, Star, GraduationCap, CheckCircle2 } from "lucide-react";
 
 export default function TutorCard({ tutor }) {
-    const allTags = [
-        ...(tutor.syllabuses || []).map((label) => ({ label, type: "syllabus" })),
-        ...(tutor.grades || []).map((label) => ({ label, type: "grade" })),
-    ];
-    const visibleTags = allTags.slice(0, 2);
-    const extraTagCount = Math.max(0, allTags.length - visibleTags.length);
+    const isUni = tutor.tutorType?.toLowerCase().includes("uni");
 
     // Helper to render rating stars
     const renderStars = (rating) => {
@@ -35,7 +30,29 @@ export default function TutorCard({ tutor }) {
     };
 
     return (
-        <div className="group relative bg-white rounded-2xl border border-gray-200/80 p-5 shadow-2xs hover:border-primary/40 hover:shadow-md transition-all duration-200 flex flex-col justify-between h-full">
+        <div className="
+            group
+            relative
+            bg-white
+            rounded-3xl
+            border
+            border-gray-100/90
+            p-5
+            lg:p-6
+            shadow-[0_8px_30px_rgb(0,0,0,0.02)]
+            hover:border-primary/40
+            hover:-translate-y-1.5
+            hover:shadow-[0_20px_40px_rgba(33,131,150,0.08)]
+            transition-all
+            duration-300
+            flex
+            flex-col
+            justify-between
+            overflow-hidden
+            h-full
+        ">
+            {/* Top Accent Gradient Line */}
+            <span className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary via-emerald-400 to-primary-dark rounded-t-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
             <div>
                 {/* Header Information */}
@@ -61,7 +78,7 @@ export default function TutorCard({ tutor }) {
                     </div>
 
                     <div className="space-y-1 min-w-0 flex-1">
-                        <h3 className="font-bold text-base text-dark truncate group-hover:text-primary transition-colors tracking-tight">
+                        <h3 className="font-black text-base text-dark truncate group-hover:text-primary transition-colors tracking-tight">
                             {tutor.name}
                         </h3>
 
@@ -70,13 +87,25 @@ export default function TutorCard({ tutor }) {
                             <div className="flex items-center">
                                 {renderStars(tutor.rating)}
                             </div>
-                            <span className="text-xs font-bold text-dark">{tutor.rating || 5.0}</span>
-                            <span className="text-gray-500 text-xs">({tutor.reviewsCount || 0})</span>
+                            <span className="text-xs font-black text-dark mt-0.5">{tutor.rating || 5.0}</span>
+                            <span className="text-gray-400 text-[10px] mt-0.5 font-semibold">({tutor.reviewsCount || 0})</span>
                         </div>
 
                         {/* Badge / Classification */}
-                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-primary-soft text-primary">
-                            <Award size={11} />
+                        <span className={`
+                            inline-flex
+                            items-center
+                            gap-1
+                            text-[10px]
+                            font-black
+                            uppercase
+                            tracking-wider
+                            px-2.5
+                            py-0.5
+                            rounded-full
+                            ${isUni ? 'bg-primary/10 text-primary border border-primary/20' : 'bg-primary/10 text-primary border border-primary/20'}
+                        `}>
+                            <Award size={10} />
                             {tutor.tutorType || "Verified Tutor"}
                         </span>
                     </div>
@@ -93,25 +122,18 @@ export default function TutorCard({ tutor }) {
                         <span className="font-extrabold text-dark">Subject:</span>
                         <span className="truncate font-semibold">{tutor.subject}</span>
                     </div>
-                    {visibleTags.length > 0 && (
-                        <div className="flex flex-wrap gap-1.5 pt-1">
-                            {visibleTags.map((tag) => (
-                                <span
-                                    key={`${tag.type}-${tag.label}`}
-                                    className={`text-[11px] font-medium px-2.5 py-0.5 rounded-md border ${
-                                        tag.type === "syllabus"
-                                            ? "text-primary bg-primary-soft border-primary/15"
-                                            : "text-gray-700 bg-gray-100 border-gray-200/70"
-                                    }`}
-                                >
-                                    {tag.label}
+                    {((tutor.syllabuses && tutor.syllabuses.length > 0) || (tutor.grades && tutor.grades.length > 0)) && (
+                        <div className="flex flex-wrap gap-1 pt-1">
+                            {tutor.syllabuses?.map((syl) => (
+                                <span key={syl} className="text-[10px] font-extrabold text-primary bg-primary/10 px-2.5 py-0.5 rounded-full border border-primary/20">
+                                    {syl}
                                 </span>
                             ))}
-                            {extraTagCount > 0 && (
-                                <span className="text-[11px] font-medium text-gray-500 bg-gray-50 px-2 py-0.5 rounded-md border border-gray-200/70">
-                                    +{extraTagCount} more
+                            {tutor.grades?.map((grd) => (
+                                <span key={grd} className="text-[10px] font-extrabold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200/60">
+                                    {grd}
                                 </span>
-                            )}
+                            ))}
                         </div>
                     )}
                 </div>

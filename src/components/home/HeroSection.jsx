@@ -12,7 +12,12 @@ export default async function HeroSection() {
     ]);
 
     return (
-        <section className="relative py-8 md:py-12">
+        <section className="relative overflow-hidden py-6 md:py-10">
+            <div className="absolute inset-0 -z-10 pointer-events-none">
+                <div className="absolute top-10 right-20 h-80 w-80 rounded-full bg-emerald-100/50 blur-3xl"/>
+                <div className="absolute bottom-0 left-20 h-80 w-80 rounded-full bg-cyan-100/50 blur-3xl"/>
+            </div>
+
             <div className="max-w-7xl mx-auto px-4 sm:px-6">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
                     

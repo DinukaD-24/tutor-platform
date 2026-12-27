@@ -1,43 +1,67 @@
 import { getFeaturedTutors } from "@/utils/getData";
 import TutorCard from "@/components/tutor/TutorCard";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Users } from "lucide-react";
 import { StaggerContainer, StaggerItem, FadeIn } from "@/components/ui";
 
 export default async function FeaturedTutors() {
     const tutors = await getFeaturedTutors(8).catch(() => []);
-
+    
     return (
-        <section className="bg-background py-16 lg:py-20 border-b border-gray-200/70">
+        <section className="bg-gray-50/50 py-20 lg:py-24 border-b border-gray-100 relative">
             <div className="max-w-7xl mx-auto px-6">
-                <FadeIn className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-                    <div className="space-y-2 max-w-xl">
-                        <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-                            Verified Educators
-                        </p>
-                        <h2 className="text-2xl sm:text-3xl font-extrabold text-dark tracking-tight">
-                            Featured Tutors
-                        </h2>
-                        <p className="text-gray-600 text-sm leading-relaxed">
-                            University graduates, school teachers, and subject specialists reviewed by our team before going live.
-                        </p>
-                    </div>
-                    <Link
-                        href="/tutors"
-                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-dark transition-colors shrink-0"
-                    >
-                        View all tutors
-                        <ArrowRight size={15} />
-                    </Link>
+
+                <FadeIn className="text-center max-w-2xl mx-auto mb-16 space-y-3.5">
+                    <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider text-primary bg-primary/10 border border-primary/20 shadow-2xs">
+                        <Users size={13} />
+                        Verified Educators
+                    </span>
+                    <h2 className="text-3xl md:text-4xl lg:text-5xl font-black text-dark tracking-tight">
+                        Meet Our Featured Tutors
+                    </h2>
+                    <p className="text-gray-600 text-sm sm:text-base leading-relaxed font-medium">
+                        Browse top-rated university students and professional educators dedicated to helping you achieve your learning milestones.
+                    </p>
                 </FadeIn>
 
-                <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+                <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
                     {tutors.map((tutor) => (
                         <StaggerItem key={tutor.id}>
                             <TutorCard tutor={tutor} />
                         </StaggerItem>
                     ))}
                 </StaggerContainer>
+
+                <FadeIn className="text-center">
+                    <Link
+                        href="/tutors"
+                        className="
+                            inline-flex
+                            items-center
+                            gap-2
+                            px-6
+                            py-3.5
+                            bg-white
+                            border
+                            border-gray-200/90
+                            hover:border-primary/40
+                            text-dark
+                            hover:text-primary
+                            font-extrabold
+                            rounded-full
+                            shadow-xs
+                            hover:shadow-md
+                            hover:-translate-y-0.5
+                            transition-all
+                            duration-200
+                            text-sm
+                        "
+                    >
+                        Explore All Tutors
+                        <ArrowRight size={16} />
+                    </Link>
+                </FadeIn>
+
             </div>
         </section>
     );
